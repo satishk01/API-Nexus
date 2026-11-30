@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APINexus — The Complete User Guide</title>
+<style>
+:root{--primary:#1E4E8C;--primary-dark:#163A6B;--accent:#2A7F62;--ink:#1a1f2b;--muted:#5a6472;--line:#e4e8ef;--bg:#fff;--soft:#f6f8fb;--code-bg:#f4f4f6;--code-ink:#2a2a2a;--tip-bg:#e8f5e9;--tip-br:#66bb6a;--note-bg:#fff8e1;--note-br:#f2b807;--warn-bg:#fdecea;--warn-br:#e57373;--shadow:0 1px 3px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.05)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px}
+code,pre{font-family:"SF Mono",Consolas,"Roboto Mono",Menlo,monospace;font-size:.92em}
+.hero{background:linear-gradient(135deg,#1E4E8C 0%,#2A7F62 100%);color:#fff;padding:80px 24px 90px;text-align:center}
+.hero .emoji{font-size:72px;line-height:1;margin-bottom:8px}.hero h1{margin:8px 0 6px;font-size:56px;letter-spacing:-1px;font-weight:800}
+.hero .tag{opacity:.9;font-size:20px;font-style:italic}.hero .sub{opacity:.85;margin-top:22px;font-size:16px;max-width:640px;margin-left:auto;margin-right:auto}
+.hero .ver{display:inline-block;margin-top:26px;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:600;letter-spacing:.5px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}.grid{display:grid;grid-template-columns:260px 1fr;gap:48px;padding:48px 0}
+@media(max-width:900px){.grid{grid-template-columns:1fr;padding:24px 0}}
+aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:8px}
+aside h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+aside ol{list-style:none;padding:0;margin:0;font-size:14px}aside ol li{margin:2px 0}
+aside ol a{display:block;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none;border-left:2px solid transparent}
+aside ol a:hover{background:var(--soft);color:var(--primary)}aside ol a.active{background:var(--soft);color:var(--primary);border-left-color:var(--primary);font-weight:600}
+main{min-width:0}@media(max-width:900px){aside{display:none}}
+h2{color:var(--primary);font-size:30px;margin:56px 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.4px}h2:first-of-type{margin-top:0}
+h3{color:var(--primary-dark);font-size:22px;margin:32px 0 8px}h4{color:var(--accent);font-size:17px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+p{margin:10px 0}ul,ol{padding-left:22px}li{margin:4px 0}strong{color:var(--primary-dark)}
+a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(30,78,140,.25)}a:hover{border-bottom-color:var(--primary)}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px 18px;border-radius:8px;overflow-x:auto;border:1px solid var(--line);margin:14px 0;line-height:1.55}
+p code,li code{background:var(--code-bg);color:var(--code-ink);padding:1px 6px;border-radius:4px;border:1px solid var(--line);font-size:.88em}
+table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow);font-size:14.5px}
+th{background:var(--primary);color:#fff;text-align:left;padding:11px 14px;font-weight:600}
+td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}tbody tr:nth-child(even){background:#f9fbfd}
+td:first-child{font-weight:600;color:var(--primary-dark);white-space:nowrap;width:1%}td:first-child.wide{white-space:normal;width:auto}
+.callout{border-left:4px solid;border-radius:6px;padding:14px 18px;margin:20px 0;background:var(--note-bg);border-color:var(--note-br)}
+.callout.tip{background:var(--tip-bg);border-color:var(--tip-br)}.callout.warn{background:var(--warn-bg);border-color:var(--warn-br)}
+.callout .title{font-weight:700;margin-bottom:4px}.callout p{margin:4px 0}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:24px 0}
+.feat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+.feat .ic{font-size:22px;margin-bottom:4px}.feat .h{font-weight:700;color:var(--primary-dark);margin-bottom:4px;font-size:15px}
+.feat .d{color:var(--muted);font-size:13.5px;line-height:1.5}.feat.new .h::after{content:" NEW";font-size:10px;background:var(--accent);color:#fff;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+footer{text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:32px 20px;margin-top:40px}
+@media print{.hero{padding:40px 20px;background:#1E4E8C!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}aside{display:none}.grid{grid-template-columns:1fr;padding:20px 0}h2{page-break-before:always;margin-top:0}h2:first-of-type{page-break-before:auto}table,.callout,pre{page-break-inside:avoid}a{color:var(--ink);border:none}body{font-size:12pt}}
+.lede{font-size:17px;color:var(--muted);margin:6px 0 10px}.kbd{background:#f3f5f8;border:1px solid #d7dbe2;border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-family:inherit;font-size:.85em;color:#334}
+.steps{counter-reset:step;margin:16px 0;padding-left:0}.step{counter-increment:step;position:relative;padding:10px 10px 10px 44px;margin:0 0 8px;background:var(--soft);border-radius:8px;border:1px solid var(--line);font-size:15px;line-height:1.6}.step::before{content:counter(step);position:absolute;left:10px;top:10px;width:26px;height:26px;background:var(--primary);color:#fff;border-radius:50%;text-align:center;font-size:13px;font-weight:700;line-height:26px}
+.badge-new{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;margin-left:8px;vertical-align:middle}
+.expect{background:#e8f5e9;border:1px solid #66bb6a;border-radius:8px;padding:14px 18px;margin:16px 0}.expect .title{font-weight:700;color:#2e7d32;margin-bottom:6px}
+.expect ul{margin:4px 0}.expect li{margin:3px 0}
+</style>
+</head>
+<body>
+<section class="hero"><div class="emoji">🔧</div><h1>APINexus</h1><div class="tag">The Complete User Guide</div><div class="sub">A modern, secure API workbench for testing, regression, load, and security. Fully local-first — no account, no cloud sync, your data never leaves your machine.</div><div class="ver">VERSION 1.3</div></section>
+<div class="wrap"><div class="grid">
+<aside><h3>On this page</h3><ol>
+<li><a href="#welcome">1. Welcome</a></li><li><a href="#login">2. Local-First Storage</a></li><li><a href="#install">3. Installation</a></li><li><a href="#tour">4. Interface tour</a></li>
+<li><a href="#first">5. Your first request</a></li><li><a href="#auth">6. Authentication</a></li><li><a href="#env">7. Environments</a></li>
+<li><a href="#organize">8. Collections &amp; history</a></li><li><a href="#openapi">9. OpenAPI / Swagger import</a></li>
+<li><a href="#cloud">10. Cloud API providers</a></li><li><a href="#codegen">11. Code generation</a></li>
+<li><a href="#intercept">12. The Interceptor</a></li><li><a href="#regression">13. Regression testing</a></li>
+<li><a href="#perf">14. Performance / load testing</a></li><li><a href="#owasp">15. OWASP Top 10 scanner</a></li>
+<li><a href="#jmeter">16. JMeter test plan export</a></li><li><a href="#theme">17. Light &amp; dark theme</a></li>
+<li><a href="#websocket">18. WebSocket Client</a></li><li><a href="#graphql">19. GraphQL Mode</a></li>
+<li><a href="#visualization">20. Response Visualization</a></li><li><a href="#extraction">21. Variable Extraction</a></li>
+<li><a href="#scripts">22. Pre-request &amp; Test Scripts</a></li><li><a href="#folders">23. Folder Organization</a></li>
+<li><a href="#docs">24. Request Documentation</a></li><li><a href="#integration">25. Integration Testing</a></li>
+<li><a href="#recipes">26. End-to-end recipes</a></li><li><a href="#trouble">27. Troubleshooting</a></li>
+<li><a href="#ref">28. Reference</a></li>
+</ol></aside>
+<main>
+<!-- 1 WELCOME -->
+<h2 id="welcome">1. Welcome to APINexus</h2>
+<p class="lede">APINexus is a locally-running desktop application for working with HTTP and REST APIs. It provides a clean, modern interface for request building, response inspection, and advanced testing workflows.</p>
+<p>What makes APINexus different is privacy. The app is fully local-first — there is no account, no login, and no cloud sync. Zero data leaves your machine except the API calls you deliberately make and the cloud/LLM endpoints you explicitly configure.</p>
+<h3>1.1 What you can do with APINexus</h3>
+<div class="features">
+<div class="feat"><div class="ic">🔐</div><div class="h">Local-first</div><div class="d">No account needed. All collections and settings stay on your machine; secrets are encrypted with the OS credential store.</div></div>
+<div class="feat"><div class="ic">🚀</div><div class="h">Request builder</div><div class="d">GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS with params, headers, body, and auth.</div></div>
+<div class="feat"><div class="ic">🔎</div><div class="h">Response inspector</div><div class="d">Status, time, size, pretty JSON, raw view, headers, one-click copy.</div></div>
+<div class="feat"><div class="ic">📑</div><div class="h">Tabs</div><div class="d">Work on many requests at once. Each tab keeps its own state.</div></div>
+<div class="feat"><div class="ic">🌐</div><div class="h">Environments</div><div class="d">Use <code>{{variables}}</code> anywhere; switch dev / staging / prod in the top menu bar.</div></div>
+<div class="feat new"><div class="ic">📋</div><div class="h">OpenAPI import</div><div class="d">Import OpenAPI 3.x or Swagger 2.0 specs and auto-generate test collections.</div></div>
+<div class="feat new"><div class="ic">&lt;/&gt;</div><div class="h">Code generation</div><div class="d">Generate ready-to-use code in 18 languages — cURL, JavaScript, Node.js, Python, Java, C#, Go, PHP, and more.</div></div>
+<div class="feat"><div class="ic">🔴</div><div class="h">Interceptor</div><div class="d">Pause outgoing requests or incoming responses, edit them live, then forward or drop.</div></div>
+<div class="feat"><div class="ic">✅</div><div class="h">Regression testing</div><div class="d">Baseline responses, re-run collections, PASS/FAIL with field-level diffs.</div></div>
+<div class="feat"><div class="ic">📈</div><div class="h">Load testing</div><div class="d">Virtual users, load profiles, live charts, data files, pass/fail thresholds.</div></div>
+<div class="feat"><div class="ic">🛡️</div><div class="h">OWASP Top 10 scan</div><div class="d">Authorised, non-destructive security probes across the OWASP Top 10 categories.</div></div>
+</div>
+
+<!-- 2 LOGIN -->
+<h2 id="login">2. Local-First Storage — No Login Required</h2>
+<p>APINexus does not use accounts or logins. The app works immediately on first launch, entirely offline.</p>
+<ul>
+<li><strong>Privacy:</strong> No data ever leaves your computer except the API calls you deliberately make and the cloud/LLM endpoints you explicitly configure.</li>
+<li><strong>Storage:</strong> All collections, environments, history, and settings are stored in <code>store.json</code> in your local user directory.</li>
+<li><strong>Secrets:</strong> Credentials (cloud profiles, judge API keys) are encrypted at rest with the operating system credential store (Electron safeStorage / Windows DPAPI).</li>
+<li><strong>Cloud discovery:</strong> The optional Cloud tab lets you connect read-only to your own Azure APIM or AWS API Gateway accounts — credentials stay encrypted locally and are never shared.</li>
+</ul>
+
+<!-- 3 INSTALL -->
+<h2 id="install">3. Installation</h2>
+<p>APINexus is a cross-platform desktop application. No prerequisites or runtimes like Node.js or Python are required.</p>
+<h3>3.1 Windows (.exe)</h3>
+<ol>
+<li>Double-click <code>apinexus.exe</code>.</li>
+<li>If Windows shows "Windows protected your PC", click <strong>More info → Run anyway</strong> (the app is safe).</li>
+<li>The app launches immediately in portable mode or through the installer wizard.</li>
+</ol>
+<h3>3.2 macOS (.dmg)</h3>
+<ol>
+<li>Double-click <code>apinexus.dmg</code>.</li>
+<li>Drag the APINexus icon into your <strong>Applications</strong> folder.</li>
+<li>Right-click APINexus in Applications and select <strong>Open</strong> to bypass the initial security gatekeeper check.</li>
+</ol>
+
+<!-- 4 TOUR -->
+<h2 id="tour">4. A Quick Tour of the Interface</h2>
+<p>The interface has been redesigned to be clean and focused.</p>
+<table><thead><tr><th>Region</th><th>What it contains</th><th>Typical use</th></tr></thead><tbody>
+<tr><td class="wide">Top Menu Bar</td><td>File/Tools/View/Cloud menus, <strong>Environment Selector</strong>, and Intercept/Theme toggles.</td><td>Switch environments globally, toggle themes, or launch advanced test tools.</td></tr>
+<tr><td class="wide">Sidebar (left)</td><td>Collections, History, and Cloud tabs.</td><td>Browse saved requests or cloud-discovered APIs. Use the <strong>Right-Click Context Menu</strong> on collections for actions.</td></tr>
+<tr><td class="wide">Workspace</td><td>Tab bar, URL input group (Method, URL, Send/Save/Code buttons), and Editor sub-tabs.</td><td>Where you build requests and inspect responses.</td></tr>
+</tbody></table>
+<h3>4.1 Collection Actions</h3>
+<p>To keep the interface clean, collection actions are found by clicking the <strong>...</strong> or <strong>Right-Clicking</strong> a collection name in the sidebar. This menu includes:
+<ul>
+<li><strong>Run Regression Test</strong> (Green)</li>
+<li><strong>Performance Test</strong> (Orange)</li>
+<li><strong>OWASP Security Scan</strong> (Shield)</li>
+<li><strong>Export to JMeter</strong> (Flask)</li>
+<li><strong>Export Collection</strong> (to JSON)</li>
+<li><strong>Delete Collection</strong></li>
+</ul>
+</p>
+
+<!-- 5 FIRST -->
+<h2 id="first">5. Sending Your First Request</h2>
+<p class="lede">An API request is like asking a server for information. You tell it what you want (the URL), how you want to ask (the method, like GET or POST), and it sends back a response. Let's walk through your very first request step by step.</p>
+
+<h3>5.1 Sending a GET Request — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> When APINexus launches, a blank tab is already open. If not, click the <strong>+</strong> button in the tab bar at the top of the workspace.</div>
+<div class="step"><strong>Choose the HTTP method:</strong> Next to the URL bar, there is a dropdown that says <strong>GET</strong> by default. Leave it as GET — this means "get me some data".</div>
+<div class="step"><strong>Enter the URL:</strong> Click inside the URL bar and type: <code>https://jsonplaceholder.typicode.com/todos/1</code><br><em>This is a free public test API that returns a single to-do item (a task with a title and completion status).</em></div>
+<div class="step"><strong>Click Send:</strong> Click the blue <strong>Send</strong> button at the right end of the URL bar (or press <kbd>Ctrl+Enter</kbd>).</div>
+<div class="step"><strong>Wait for the response:</strong> Within a second or two, the response panel at the bottom will populate with data.</div>
+</div>
+
+<h3>5.2 Understanding the Response</h3>
+<p>After sending, look at the response panel below the request area. You will see:</p>
+<table><thead><tr><th>Element</th><th>What it means</th></tr></thead><tbody>
+<tr><td class="wide"><strong>Status</strong> (e.g., "200 OK")</td><td>The server's response code. 200 means success. Other common codes: 201 (created), 404 (not found), 500 (server error).</td></tr>
+<tr><td class="wide"><strong>Time</strong> (e.g., "245 ms")</td><td>How long the server took to respond, in milliseconds. Lower is faster.</td></tr>
+<tr><td class="wide"><strong>Size</strong> (e.g., "83 B")</td><td>The size of the response data. B = bytes, KB = kilobytes.</td></tr>
+<tr><td class="wide"><strong>Body tab</strong></td><td>Shows the actual data returned. JSON is automatically formatted (pretty-printed) with colors for readability.</td></tr>
+<tr><td class="wide"><strong>Headers tab</strong></td><td>Shows metadata about the response (content type, server name, date, etc.).</td></tr>
+</tbody></table>
+
+<p>For this request, the Body tab should show something like:</p>
+<pre><code>{
+  "userId": 1,
+  "id": 1,
+  "title": "delectus aut autem",
+  "completed": false
+}</code></pre>
+
+<h3>5.3 Trying a Different Method (POST)</h3>
+<p>POST is used when you want to <em>send</em> data to the server (like creating a new record).</p>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> Click the <strong>+</strong> button in the tab bar.</div>
+<div class="step"><strong>Change the method:</strong> Click the method dropdown (currently showing GET) and select <strong>POST</strong>.</div>
+<div class="step"><strong>Enter the URL:</strong> Type: <code>https://jsonplaceholder.typicode.com/posts</code></div>
+<div class="step"><strong>Add a body:</strong> Click the <strong>Body</strong> tab below the URL bar. Select the <strong>JSON</strong> radio button. In the text area that appears, paste:
+<pre><code>{
+  "title": "My First Post",
+  "body": "Hello from APINexus!",
+  "userId": 1
+}</code></pre>
+</div>
+<div class="step"><strong>Click Send:</strong> Click the blue <strong>Send</strong> button.</div>
+<div class="step"><strong>Check the response:</strong> The status should be <strong>201 Created</strong>. The body should show your data with a new <code>id</code> field (e.g., 101) — the server is confirming it "created" your post.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>GET request</strong> → Status 200 OK, JSON body with userId, id, title, completed fields</li>
+<li><strong>POST request</strong> → Status 201 Created, JSON body echoes your input plus a generated id</li>
+<li><strong>Response tabs</strong> → Body (formatted JSON) and Headers (metadata) tabs both populated</li>
+<li><strong>Copy response</strong> → Click the copy icon in the response area to copy the JSON to your clipboard</li>
+</ul>
+</div>
+
+<!-- 6 AUTH -->
+<h2 id="auth">6. Authentication</h2>
+<p class="lede">Authentication is how you prove "who you are" to an API. Many APIs require you to include a token or credentials with your request — like showing an ID card at the door. APINexus supports three common types.</p>
+
+<h3>6.1 Bearer Token — Step by Step</h3>
+<p>A Bearer Token is like a VIP pass — you present it and the server lets you in. It's commonly used with JWT (JSON Web Tokens) and OAuth.</p>
+<div class="steps">
+<div class="step"><strong>Set up a request:</strong> Open a new tab, set method to GET, and enter the URL of an API that requires a bearer token (your team's API or any secured endpoint).</div>
+<div class="step"><strong>Go to the Auth tab:</strong> Click the <strong>Auth</strong> tab in the request panel (next to Headers and Body).</div>
+<div class="step"><strong>Select Bearer Token:</strong> Click the Auth Type dropdown and select <strong>Bearer Token</strong>.</div>
+<div class="step"><strong>Enter the token:</strong> In the Token text box, paste your token string (e.g., <code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code>).</div>
+<div class="step"><strong>Send:</strong> Click <strong>Send</strong>. APINexus automatically adds the header <code>Authorization: Bearer &lt;your-token&gt;</code> to the request. You don't need to manually add it in the Headers tab.</div>
+<div class="step"><strong>Verify:</strong> If the token is valid, you should get a 200 OK response. If the token is expired or invalid, you will likely get a 401 Unauthorized response.</div>
+</div>
+
+<h3>6.2 Basic Auth — Step by Step</h3>
+<p>Basic Auth is the simplest form — you provide a username and password, and APINexus encodes them for you.</p>
+<div class="steps">
+<div class="step"><strong>Set up a request:</strong> Open a new tab and enter the URL of an API that uses Basic Auth.</div>
+<div class="step"><strong>Go to the Auth tab:</strong> Click the <strong>Auth</strong> tab.</div>
+<div class="step"><strong>Select Basic Auth:</strong> Click the Auth Type dropdown and select <strong>Basic Auth</strong>.</div>
+<div class="step"><strong>Enter credentials:</strong> Type your username in the Username field and your password in the Password field.</div>
+<div class="step"><strong>Send:</strong> Click <strong>Send</strong>. APINexus encodes your credentials as a Base64 string and sends the header <code>Authorization: Basic &lt;encoded-credentials&gt;</code>.</div>
+</div>
+
+<h3>6.3 API Key — Step by Step</h3>
+<p>An API Key is like a secret password that you send as a custom header or query parameter. Different APIs use different header names (e.g., <code>X-API-Key</code>, <code>Authorization</code>, <code>x-api-key</code>).</p>
+<div class="steps">
+<div class="step"><strong>Set up a request:</strong> Open a new tab and enter the URL of an API that requires an API key.</div>
+<div class="step"><strong>Go to the Auth tab:</strong> Click the <strong>Auth</strong> tab.</div>
+<div class="step"><strong>Select API Key:</strong> Click the Auth Type dropdown and select <strong>API Key</strong>.</div>
+<div class="step"><strong>Enter the key name:</strong> In the Key field, type the header name the API expects (e.g., <code>X-API-Key</code>).</div>
+<div class="step"><strong>Enter the key value:</strong> In the Value field, paste your API key string.</div>
+<div class="step"><strong>Send:</strong> Click <strong>Send</strong>. APINexus adds the header <code>X-API-Key: &lt;your-key&gt;</code> to the request automatically.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Secure Storage</div><p>Credentials saved in the <strong>Cloud</strong> tab (for Azure/AWS discovery) are encrypted with OS-level <code>safeStorage</code> and isolated per user/mode.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Bearer Token</strong> → <code>Authorization: Bearer &lt;token&gt;</code> header added automatically</li>
+<li><strong>Basic Auth</strong> → <code>Authorization: Basic &lt;base64&gt;</code> header added automatically</li>
+<li><strong>API Key</strong> → Custom header (e.g., <code>X-API-Key: &lt;value&gt;</code>) added automatically</li>
+<li><strong>No Auth</strong> → Selecting "No Auth" removes any previously set auth headers</li>
+</ul>
+</div>
+
+<!-- 7 ENVIRONMENTS -->
+<h2 id="env">7. Environments</h2>
+<p class="lede">Environments let you store variables — like a URL, a token, or a user ID — in one place and reuse them across all your requests. Think of an environment as a "settings profile" that fills in the blanks in your requests automatically.</p>
+
+<h3>7.1 What is an Environment?</h3>
+<p>Imagine you have a test server at <code>https://test.example.com</code> and a production server at <code>https://prod.example.com</code>. Instead of editing every request when you switch servers, you can create two environments ("Test" and "Production") and use a variable like <code>{{baseUrl}}</code> in your requests. When you switch environments, all requests automatically use the new server URL.</p>
+
+<h3>7.2 Creating an Environment — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open the Environments dialog:</strong> Click the <strong>⚙</strong> (gear) icon in the top menu bar. A dialog window opens showing a list of existing environments (if any).</div>
+<div class="step"><strong>Add a new environment:</strong> Click the <strong>+ Add Environment</strong> button. A new row appears in the list.</div>
+<div class="step"><strong>Name the environment:</strong> Type a name (e.g., "Test Env") in the environment name field.</div>
+<div class="step"><strong>Add variables:</strong> In the variables table below, add rows by clicking <strong>+ Add Variable</strong>. For each variable, type a Key (name) and a Value. For example:
+<ul>
+<li>Key: <code>baseUrl</code>, Value: <code>https://jsonplaceholder.typicode.com</code></li>
+<li>Key: <code>apiKey</code>, Value: <code>my-secret-key-123</code></li>
+</ul>
+</div>
+<div class="step"><strong>Save:</strong> Click the <strong>Save</strong> button. Your environment is now stored.</div>
+<div class="step"><strong>Select the environment:</strong> Close the dialog. In the top menu bar, click the Environment dropdown (it probably says "No Environment") and select "Test Env". The dropdown now shows "Test Env" — meaning all <code>{{variables}}</code> will be resolved from this environment.</div>
+</div>
+
+<h3>7.3 Using Variables in a Request — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> Click the <strong>+</strong> button in the tab bar.</div>
+<div class="step"><strong>Use the variable in the URL:</strong> In the URL bar, type: <code>{{baseUrl}}/todos/1</code></div>
+<div class="step"><strong>Send:</strong> Click <strong>Send</strong>. APINexus replaces <code>{{baseUrl}}</code> with <code>https://jsonplaceholder.typicode.com</code> before sending. The actual request goes to <code>https://jsonplaceholder.typicode.com/todos/1</code>.</div>
+<div class="step"><strong>Use variables in headers:</strong> Click the <strong>Headers</strong> tab. Add a row with Key: <code>X-API-Key</code> and Value: <code>{{apiKey}}</code>. When you send, <code>{{apiKey}}</code> is replaced with <code>my-secret-key-123</code>.</div>
+<div class="step"><strong>Use variables in body:</strong> In the Body tab (JSON), you can also use <code>{{baseUrl}}</code> or any other variable inside the JSON text.</div>
+</div>
+
+<h3>7.4 Switching Environments</h3>
+<div class="steps">
+<div class="step"><strong>Create a second environment:</strong> Open the ⚙ dialog, add another environment called "Production Env" with <code>baseUrl</code> = <code>https://prod.example.com</code>. Save.</div>
+<div class="step"><strong>Switch:</strong> In the top menu bar dropdown, select "Production Env".</div>
+<div class="step"><strong>Send the same request:</strong> Click Send on your existing tab. The URL now resolves to <code>https://prod.example.com/todos/1</code> — no need to edit the request at all!</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Create environment</strong> → Appears in dropdown, variables saved</li>
+<li><strong>Use {{var}} in URL</strong> → Variable is replaced with the value before sending</li>
+<li><strong>Use {{var}} in headers/body</strong> → Replaced everywhere in the request</li>
+<li><strong>Switch environment</strong> → All open requests immediately use the new environment's values</li>
+<li><strong>No environment selected</strong> → <code>{{variables}}</code> are sent literally (not replaced)</li>
+</ul>
+</div>
+
+<!-- 8 COLLECTIONS & HISTORY -->
+<h2 id="organize">8. Collections &amp; History</h2>
+<p class="lede">A collection is a folder for grouping related API requests. History is a list of every request you've ever sent. Together, they help you stay organized and quickly re-run past requests.</p>
+
+<h3>8.1 Creating a Collection — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Go to the sidebar:</strong> Look at the left sidebar. Ensure the <strong>Collections</strong> tab is selected (not History or Cloud).</div>
+<div class="step"><strong>Create a new collection:</strong> Click the <strong>+</strong> button at the top of the sidebar. A dialog appears asking for a name.</div>
+<div class="step"><strong>Name the collection:</strong> Type a name (e.g., "User API Tests") and click <strong>OK</strong>. The collection appears in the sidebar with a 📁 icon.</div>
+</div>
+
+<h3>8.2 Saving a Request to a Collection — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Build a request:</strong> Set up a request in the workspace (method, URL, headers, body, etc.).</div>
+<div class="step"><strong>Click Save:</strong> Click the <strong>Save</strong> button next to the Send button.</div>
+<div class="step"><strong>Name the request:</strong> A dialog appears. Type a name (e.g., "Get All Users") and click <strong>OK</strong>.</div>
+<div class="step"><strong>Choose the collection:</strong> If you have multiple collections, a dialog asks you to pick one. Select "User API Tests" and click <strong>OK</strong>.</div>
+<div class="step"><strong>Choose a folder (optional):</strong> If the collection has folders, you'll be asked to pick one. Choose <strong>(Root Level)</strong> to save at the top level, or pick a folder. Click <strong>OK</strong>.</div>
+<div class="step"><strong>Verify:</strong> The request now appears under the collection in the sidebar. Click it to reopen it anytime.</div>
+</div>
+
+<h3>8.3 Using History</h3>
+<p>Every request you send is automatically recorded in History — even if you didn't save it to a collection.</p>
+<div class="steps">
+<div class="step"><strong>Switch to History:</strong> In the left sidebar, click the <strong>History</strong> tab (next to Collections).</div>
+<div class="step"><strong>Browse past requests:</strong> You'll see a list of all requests you've sent, with the method, URL, and timestamp. The most recent ones are at the top.</div>
+<div class="step"><strong>Reopen a request:</strong> Click any item in the history list. It opens in a new tab with all the same settings (method, URL, headers, body) ready to send again.</div>
+<div class="step"><strong>Clear history:</strong> To clear all history, look for a "Clear" or trash icon at the top of the history list and click it. Confirm when prompted.</div>
+</div>
+
+<h3>8.4 Exporting a Collection — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Find the collection:</strong> In the sidebar, locate the collection you want to export.</div>
+<div class="step"><strong>Open the context menu:</strong> Right-click the collection name (or click the <strong>•••</strong> icon that appears on hover).</div>
+<div class="step"><strong>Choose export format:</strong> Click <strong>↓ Export JSON</strong>. You will be asked to choose <strong>APINexus format</strong> or <strong>Postman v2.1 format</strong>. Choose one.</div>
+<div class="step"><strong>Save the file:</strong> A file save dialog appears. Choose where to save the .json file and click <strong>Save</strong>.</div>
+</div>
+
+<h3>8.5 Importing a Collection — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open the File menu:</strong> Click <strong>File</strong> in the top menu bar, then <strong>Import Collection</strong>.</div>
+<div class="step"><strong>Choose the file:</strong> A file picker dialog appears. Select a previously exported .json file (APINexus or Postman format) and click <strong>Open</strong>.</div>
+<div class="step"><strong>Verify:</strong> The imported collection appears in the sidebar. All folders, requests, and descriptions should be preserved.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Create collection</strong> → 📁 icon appears in sidebar</li>
+<li><strong>Save request</strong> → Request appears under the chosen collection/folder</li>
+<li><strong>History</strong> → Every sent request is logged; click to reopen</li>
+<li><strong>Export</strong> → JSON file saved with all folders, requests, descriptions, and scripts</li>
+<li><strong>Import</strong> → Collection recreated with full folder structure intact</li>
+</ul>
+</div>
+
+<!-- 9 OPENAPI / SWAGGER IMPORT -->
+<h2 id="openapi">9. OpenAPI / Swagger Import</h2>
+<p class="lede">OpenAPI (formerly called Swagger) is a standard way to describe an entire API in a single file — all endpoints, parameters, request bodies, and response formats. APINexus can read these files and automatically create a collection with all the requests ready to test.</p>
+
+<h3>9.1 What is an OpenAPI/Swagger File?</h3>
+<p>Think of it as a menu for an API — it lists every available endpoint, what parameters each one accepts, and what kind of response you'll get. The file can be in JSON or YAML format. OpenAPI 3.x is the newer standard; Swagger 2.0 is the older one. APINexus supports both.</p>
+
+<h3>9.2 Importing an OpenAPI/Swagger File — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Obtain a spec file:</strong> Get an OpenAPI JSON or YAML file. For testing, you can download a sample from <code>https://petstore3.swagger.io/api/v3/openapi.json</code> (save it to your computer as <code>petstore.json</code>).</div>
+<div class="step"><strong>Open the import dialog:</strong> Click <strong>File</strong> in the top menu bar, then <strong>Import Collection</strong>.</div>
+<div class="step"><strong>Select the file:</strong> In the file picker, navigate to where you saved <code>petstore.json</code>, select it, and click <strong>Open</strong>.</div>
+<div class="step"><strong>Wait for processing:</strong> APINexus reads the file, extracts all endpoints (paths), and converts each one into a request with the correct method, URL, parameters, and headers.</div>
+<div class="step"><strong>Verify the import:</strong> A new collection appears in the sidebar (e.g., "Swagger Petstore"). Expand it to see all the endpoints — GET, POST, PUT, DELETE requests for /pet, /store, /user, etc.</div>
+<div class="step"><strong>Try a request:</strong> Click on any imported request (e.g., "GET /pet/findByStatus"). It opens in a new tab with the URL, method, and parameters pre-filled. Click <strong>Send</strong> to test it.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>If the OpenAPI spec includes a <code>servers</code> field with a base URL, APINexus uses it as the request URL. If the spec uses <code>host</code> and <code>basePath</code> (Swagger 2.0), those are combined to form the URL.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Import OpenAPI 3.x JSON</strong> → Collection created with all paths as requests</li>
+<li><strong>Import Swagger 2.0 JSON</strong> → Same behavior, older format supported</li>
+<li><strong>Import YAML</strong> → YAML files are also parsed (if valid JSON-compatible YAML)</li>
+<li><strong>Each request</strong> → Has correct method, URL, query params, and headers pre-filled from the spec</li>
+<li><strong>No paths found</strong> → Error message: "OpenAPI/Swagger spec has no operations under paths"</li>
+</ul>
+</div>
+
+<!-- 10 CLOUD API PROVIDERS -->
+<h2 id="cloud">10. Cloud API Providers</h2>
+<p class="lede">If your organization has registered APIs in Azure API Management or AWS API Gateway, APINexus can discover them automatically. This saves you from manually entering URLs and keys for each API.</p>
+
+<div class="callout warn"><div class="title">⚠️ Not Yet Validated</div><p>Azure APIM and AWS API Gateway discovery have <strong>not been validated end-to-end</strong> against real cloud accounts. This is an open item pending validation and possible fixes — <strong>avoid relying on these features for now</strong>.</p></div>
+
+<h3>10.1 Setting Up Azure API Discovery — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Switch to Cloud tab:</strong> In the left sidebar, click the <strong>Cloud</strong> tab (next to Collections and History).</div>
+<div class="step"><strong>Select Azure:</strong> At the top of the Cloud panel, click the <strong>Azure</strong> button.</div>
+<div class="step"><strong>Enter credentials:</strong> Fill in the required fields:
+<ul>
+<li><strong>Tenant ID:</strong> Your Azure Active Directory tenant ID</li>
+<li><strong>Client ID:</strong> Your registered app's client ID</li>
+<li><strong>Client Secret:</strong> Your app's secret key</li>
+<li><strong>Subscription ID:</strong> Your Azure subscription ID</li>
+</ul>
+</div>
+<div class="step"><strong>Save credentials:</strong> Click <strong>Save</strong>. Credentials are encrypted using OS-level <code>safeStorage</code> — they never leave your machine in plain text.</div>
+<div class="step"><strong>Discover APIs:</strong> Click the <strong>Discover</strong> button. APINexus connects to Azure and lists all APIs registered in your Azure API Management instance.</div>
+<div class="step"><strong>Import an API:</strong> Click on any discovered API to import it as a collection. The URL, methods, and parameters are pre-filled.</div>
+</div>
+
+<h3>10.2 Setting Up AWS API Discovery — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Switch to Cloud tab:</strong> Click the <strong>Cloud</strong> tab in the sidebar.</div>
+<div class="step"><strong>Select AWS:</strong> Click the <strong>AWS</strong> button at the top of the Cloud panel.</div>
+<div class="step"><strong>Enter credentials:</strong> Fill in:
+<ul>
+<li><strong>Access Key ID:</strong> Your AWS access key</li>
+<li><strong>Secret Access Key:</strong> Your AWS secret key</li>
+<li><strong>Region:</strong> e.g., <code>us-east-1</code></li>
+</ul>
+</div>
+<div class="step"><strong>Save:</strong> Click <strong>Save</strong> to securely store the credentials.</div>
+<div class="step"><strong>Discover:</strong> Click <strong>Discover</strong> to list all APIs in your AWS API Gateway.</div>
+<div class="step"><strong>Import:</strong> Click any discovered API to import it as a collection.</div>
+</div>
+
+<div class="callout warn"><div class="title">⚠️ Security Note</div><p>Cloud credentials are encrypted with OS-level <code>safeStorage</code> and stored locally on your machine. They are never sent to any third-party server.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Save Azure credentials</strong> → Encrypted locally, fields populated on reload</li>
+<li><strong>Discover Azure APIs</strong> → List of API Management APIs appears</li>
+<li><strong>Save AWS credentials</strong> → Encrypted locally</li>
+<li><strong>Discover AWS APIs</strong> → List of API Gateway APIs appears</li>
+<li><strong>Import cloud API</strong> → New collection created with all endpoints</li>
+</ul>
+</div>
+
+<!-- 11 CODE GENERATION -->
+<h2 id="codegen">11. Code Generation</h2>
+<p class="lede">Code generation converts your current request into ready-to-use code in various programming languages. This is useful when you need to call an API from your own code — just build the request in APINexus, click a button, and copy the generated code.</p>
+
+<h3>11.1 Generating Code — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Build a request:</strong> Set up any request in the workspace. For example: method = POST, URL = <code>https://jsonplaceholder.typicode.com/posts</code>, Body = JSON with some data, and add a header like <code>Content-Type: application/json</code>.</div>
+<div class="step"><strong>Click the Code button:</strong> In the URL bar area, next to the Send and Save buttons, click the <strong>&lt;/&gt; Code</strong> button. A modal window pops up.</div>
+<div class="step"><strong>Choose a language:</strong> At the top of the modal, language tabs let you pick from 18 languages — <strong>cURL</strong>, <strong>HTTP</strong> (raw request text), <strong>JavaScript</strong> (fetch / XMLHttpRequest / jQuery), <strong>Node.js</strong> (fetch / Axios / native http), <strong>TypeScript</strong>, <strong>Python</strong> (requests / http.client), <strong>Java</strong> (OkHttp / HttpClient / Unirest), <strong>Kotlin</strong>, <strong>C#</strong> (HttpClient / RestSharp), <strong>Go</strong>, <strong>PHP</strong> (cURL / Guzzle), <strong>Ruby</strong>, <strong>Swift</strong>, <strong>PowerShell</strong>, <strong>Rust</strong>, <strong>Dart</strong>, <strong>C</strong> (libcurl), and <strong>R</strong>. Languages with multiple libraries show variant chips under the tabs.</div>
+<div class="step"><strong>View the generated code:</strong> The code area below the tabs shows the generated code. It includes the URL, method, headers, and body — all translated into the syntax of the selected language. Multipart form-data and binary file bodies produce correct upload code too.</div>
+<div class="step"><strong>Copy the code:</strong> Click the <strong>Copy</strong> button (or select all text and press <kbd>Ctrl+C</kbd>). The code is now in your clipboard.</div>
+<div class="step"><strong>Paste and use:</strong> Open your code editor (e.g., VS Code), paste the code into a file, and run it. The generated code should produce the same result as your APINexus request.</div>
+</div>
+
+<h3>11.2 Example: cURL Output</h3>
+<p>For a POST request with a JSON body, the generated cURL command looks like:</p>
+<pre><code>curl --location --request POST 'https://jsonplaceholder.typicode.com/posts' \
+  --header 'Content-Type: application/json' \
+  --data '{"title":"My Post","body":"Hello","userId":1}'</code></pre>
+
+<h3>11.3 Example: Python Output</h3>
+<pre><code>import requests
+
+url = 'https://jsonplaceholder.typicode.com/posts'
+headers = {
+    'Content-Type': 'application/json',
+}
+
+payload = {
+  "title": "My Post",
+  "body": "Hello",
+  "userId": 1
+}
+
+response = requests.request('POST', url, headers=headers, json=payload)
+print('Status:', response.status_code)
+print(response.text)</code></pre>
+
+<h3>11.4 Form-Data &amp; Binary Bodies</h3>
+<p>Code generation handles every body type — including multipart form-data and binary file uploads that many tools drop:</p>
+<ul>
+<li><strong>Form-Data</strong> → produces <code>FormData</code> (JavaScript/TypeScript), <code>files=</code>/<code>data=</code> (Python), <code>MultipartBody</code> (Java/Kotlin), <code>multipart.Writer</code> (Go), <code>curl_mime</code> (C), etc.</li>
+<li><strong>Binary</strong> → reads the file from disk and sends its bytes (e.g., <code>fs.readFileSync</code>, <code>open(path,'rb').read()</code>, <code>RequestBody.create(file)</code>).</li>
+<li><strong>Browser targets</strong> (JavaScript fetch/XHR/jQuery) note that browsers can't read local file paths — the snippet shows where to plug in a <code>&lt;input type="file"&gt;</code> source.</li>
+</ul>
+
+<h3>11.5 Headers, Auth &amp; Warnings</h3>
+<p>Generated code always includes your headers and authentication — Bearer tokens, Basic Auth, API keys, and OAuth 2.0 access tokens all resolve into the output. If a request is configured in a way that would produce incomplete code, a <strong>WARNING comment</strong> is added at the top of the generated snippet:</p>
+<ul>
+<li><strong>Auth selected but empty</strong> — e.g., Bearer chosen with no token, or OAuth 2.0 without an acquired access token</li>
+<li><strong>Unresolved <code>{{variables}}</code></strong> — no environment selected, so placeholders remain in the code</li>
+</ul>
+<p>Resolve the warning by filling in credentials or selecting an environment — the code then exports fully working.</p>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Language tabs</strong> → 18 languages, each producing ready-to-run code</li>
+<li><strong>Variant chips</strong> → languages with multiple libraries (e.g., Java → OkHttp / HttpClient / Unirest) show a chip per library</li>
+<li><strong>cURL</strong> → complete <code>curl</code> command with <code>--request</code>, <code>--header</code>, <code>--data</code>/<code>--form</code> flags</li>
+<li><strong>Every generator</strong> → includes URL, method, headers, and body translated to that language's idioms</li>
+<li><strong>Copy button</strong> → code copied to clipboard, ready to paste</li>
+</ul>
+</div>
+
+<!-- 12 INTERCEPTOR -->
+<h2 id="intercept">12. The Interceptor</h2>
+<p class="lede">The Interceptor is like a security checkpoint for your API requests. When enabled, it pauses every request before it's sent (or every response before it's displayed) and lets you inspect, modify, approve, or cancel it. This is useful for debugging and security testing.</p>
+
+<h3>12.1 Enabling the Interceptor — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Find the Interceptor toggle:</strong> In the top menu bar, look for the <strong>Intercept</strong> toggle button (it may have a 🔴 icon). It is off by default.</div>
+<div class="step"><strong>Turn it on:</strong> Click the <strong>Intercept</strong> button. It should highlight or show a "paused" state, indicating the interceptor is now active.</div>
+<div class="step"><strong>Choose intercept mode:</strong> If there are options, select whether to intercept <strong>Requests</strong> (before sending), <strong>Responses</strong> (after receiving), or <strong>Both</strong>.</div>
+</div>
+
+<h3>12.2 Intercepting and Modifying a Request</h3>
+<div class="steps">
+<div class="step"><strong>Build a request:</strong> Set up any request (e.g., GET <code>https://jsonplaceholder.typicode.com/todos/1</code>).</div>
+<div class="step"><strong>Click Send:</strong> Instead of sending immediately, the Interceptor panel pops up showing the full request details (method, URL, headers, body).</div>
+<div class="step"><strong>Inspect:</strong> Review all the details. You can see exactly what will be sent to the server.</div>
+<div class="step"><strong>Modify (optional):</strong> Edit any field — change the URL, add/remove headers, or modify the body. This lets you test how the server reacts to different inputs.</div>
+<div class="step"><strong>Forward:</strong> Click <strong>Forward</strong> to send the (possibly modified) request to the server.</div>
+<div class="step"><strong>Drop (optional):</strong> Click <strong>Drop</strong> to cancel the request entirely. Nothing is sent to the server.</div>
+</div>
+
+<h3>12.3 Intercepting Responses</h3>
+<div class="steps">
+<div class="step"><strong>Enable response interception:</strong> Make sure the Interceptor is set to intercept Responses (or Both).</div>
+<div class="step"><strong>Send a request:</strong> The request goes to the server, but when the response comes back, the Interceptor panel shows it before it's displayed in the response area.</div>
+<div class="step"><strong>Modify the response (optional):</strong> You can edit the response body, status code, or headers. This is useful for testing how your application handles different responses.</div>
+<div class="step"><strong>Forward:</strong> Click <strong>Forward</strong> to display the (possibly modified) response in the response panel.</div>
+</div>
+
+<h3>12.4 Disabling the Interceptor</h3>
+<div class="steps">
+<div class="step"><strong>Turn off:</strong> Click the <strong>Intercept</strong> toggle button again. It returns to the normal (non-highlighted) state. Requests now send immediately without pausing.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>The Interceptor is especially useful for testing error handling — you can intercept a successful response and change the status code to 500 to see how your application handles server errors.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Enable interceptor</strong> → Toggle highlighted, requests/responses pause</li>
+<li><strong>Request intercepted</strong> → Panel shows full request; Forward sends it, Drop cancels</li>
+<li><strong>Response intercepted</strong> → Panel shows response; Forward displays it</li>
+<li><strong>Modify before forward</strong> → Changes are applied to the actual request/response</li>
+<li><strong>Disable interceptor</strong> → Requests send immediately, no pausing</li>
+</ul>
+</div>
+
+<!-- 13 REGRESSION TESTING -->
+<h2 id="regression">13. Regression Testing</h2>
+<p class="lede">Regression testing checks whether an API still works correctly after changes. You first save a "baseline" (the known-good response), then later re-run the same requests and compare the new responses against the baseline. If anything changed, APINexus shows you exactly what's different.</p>
+
+<h3>13.1 What is Regression Testing?</h3>
+<p>Imagine you have 20 API endpoints that all work fine today. A developer makes a code change. You need to verify that all 20 endpoints still return the same correct results. Doing this manually would take forever. Regression testing automates this — it re-sends all requests and compares responses field by field.</p>
+
+<h3>13.2 Setting a Baseline — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Save requests to a collection:</strong> First, save several requests to a collection (see Section 8 for how to save requests). For this example, save 3 GET requests:
+<ul>
+<li><code>GET https://jsonplaceholder.typicode.com/todos/1</code> — name it "Get Todo 1"</li>
+<li><code>GET https://jsonplaceholder.typicode.com/todos/2</code> — name it "Get Todo 2"</li>
+<li><code>GET https://jsonplaceholder.typicode.com/users/1</code> — name it "Get User 1"</li>
+</ul>
+Save them all to a collection called "Regression Test Collection".
+</div>
+<div class="step"><strong>Send each request once:</strong> Open each saved request, click <strong>Send</strong>, and wait for the response. This establishes the current response as the "known good" state.</div>
+<div class="step"><strong>Set the baseline:</strong> For each request, after receiving a successful response, look for the <strong>Set Baseline</strong> button (or a "Save Baseline" option in the Tests or response area). Click it. The current response is now saved as the baseline for that request.</div>
+<div class="step"><strong>Verify baseline is set:</strong> The request should now show a indicator (like a ✓ or "Baseline set" label) confirming the baseline is stored.</div>
+</div>
+
+<h3>13.3 Running a Regression Test — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Right-click the collection:</strong> In the sidebar, right-click (or click ••• on) the "Regression Test Collection" that contains your baselined requests.</div>
+<div class="step"><strong>Select Run Regression Test:</strong> Click the green <strong>Run Regression Test</strong> option from the context menu. A regression test dialog opens.</div>
+<div class="step"><strong>Configure options (optional):</strong> You may see options to:
+<ul>
+<li><strong>Compare Status:</strong> Check if the HTTP status code matches the baseline (e.g., 200 vs 201)</li>
+<li><strong>Compare Body:</strong> Check if the response body matches the baseline</li>
+<li><strong>Ignore Fields:</strong> List fields to skip during comparison (e.g., timestamps or IDs that change every time — type <code>id,createdAt</code> to ignore those fields)</li>
+</ul>
+</div>
+<div class="step"><strong>Start the test:</strong> Click <strong>Start</strong> or <strong>Run</strong>. APINexus sends each request in the collection one by one and compares each response to its baseline.</div>
+<div class="step"><strong>View results:</strong> A results panel appears showing each request with a PASS or FAIL label:
+<ul>
+<li><strong>✓ PASS (green):</strong> The response matches the baseline (status and/or body match)</li>
+<li><strong>✗ FAIL (red):</strong> The response differs from the baseline. The panel shows exactly which fields changed — old value vs new value</li>
+</ul>
+</div>
+<div class="step"><strong>Review diffs:</strong> For any failed request, click on it to see a detailed field-by-field comparison. This shows you exactly what changed so you can report it to the developers.</li>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>Use the <strong>Ignore Fields</strong> option to skip fields that are expected to change (like timestamps, generated IDs, or tokens). This prevents false positives in your regression tests.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Set baseline</strong> → Current response saved as the reference for comparison</li>
+<li><strong>Run regression</strong> → All requests in collection are re-sent automatically</li>
+<li><strong>PASS</strong> → Response matches baseline (green ✓)</li>
+<li><strong>FAIL</strong> → Response differs; field-level diff shown (red ✗)</li>
+<li><strong>Ignore Fields</strong> → Listed fields are skipped during comparison</li>
+</ul>
+</div>
+
+<!-- 14 PERFORMANCE / LOAD TESTING -->
+<h2 id="perf">14. Performance / Load Testing</h2>
+<p class="lede">Performance testing checks how well your API handles multiple requests at the same time. You simulate "virtual users" all sending requests simultaneously and measure response times, error rates, and throughput. This helps you find bottlenecks before real users do.</p>
+
+<h3>14.1 What is Load Testing?</h3>
+<p>Think of it like opening a store — you want to know how many customers the store can handle at once before things slow down or break. Load testing sends many requests in parallel to find that limit.</p>
+
+<h3>14.2 Running a Load Test — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Save a request to a collection:</strong> First, save at least one request to a collection (e.g., "GET /todos/1" in a "Perf Test" collection).</div>
+<div class="step"><strong>Open the Performance Test dialog:</strong> Right-click the collection in the sidebar and select <strong>Performance Test</strong> (orange icon). A configuration dialog opens.</div>
+<div class="step"><strong>Set the number of virtual users:</strong> In the "Virtual Users" field, type a number (e.g., <code>10</code>). This means 10 simulated users will send requests simultaneously.</div>
+<div class="step"><strong>Set the duration:</strong> In the "Duration" field, specify how long the test should run (e.g., <code>30</code> seconds). The test will keep sending requests for this duration.</div>
+<div class="step"><strong>Set the ramp-up time (optional):</strong> If available, set a ramp-up period (e.g., <code>5</code> seconds). This gradually adds users over time instead of all at once, which is more realistic.</div>
+<div class="step"><strong>Configure thresholds (optional):</strong> Set pass/fail criteria:
+<ul>
+<li><strong>Max response time:</strong> e.g., <code>2000</code> ms — if any request takes longer, it counts as a failure</li>
+<li><strong>Error rate:</strong> e.g., <code>5</code>% — if more than 5% of requests fail, the test fails</li>
+</ul>
+</div>
+<div class="step"><strong>Start the test:</strong> Click <strong>Start</strong>. The test begins. You'll see a live chart showing:
+<ul>
+<li><strong>Response times</strong> over time (min, max, average)</li>
+<li><strong>Requests per second</strong> (throughput)</li>
+<li><strong>Error count</strong> (how many requests failed)</li>
+</ul>
+</div>
+<div class="step"><strong>Wait for completion:</strong> Let the test run for the full duration. When it finishes, a summary appears.</div>
+<div class="step"><strong>Review the summary:</strong> The results panel shows:
+<ul>
+<li><strong>Total requests sent</strong></li>
+<li><strong>Average / Min / Max response time</strong></li>
+<li><strong>Success rate</strong> (e.g., 98.5%)</li>
+<li><strong>Pass/Fail</strong> based on your thresholds</li>
+</ul>
+</div>
+</div>
+
+<div class="callout warn"><div class="title">⚠️ Caution</div><p>Only run load tests against APIs you own or have permission to test. Sending hundreds of requests to a public API can be considered a denial-of-service attack. Use the free jsonplaceholder.typicode.com for practice — it's designed for testing.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Start load test</strong> → Live chart appears, requests sent in parallel</li>
+<li><strong>During test</strong> → Real-time response times, throughput, and error count</li>
+<li><strong>After test</strong> → Summary with avg/min/max times, success rate, pass/fail</li>
+<li><strong>Thresholds</strong> → Test marked PASS or FAIL based on your criteria</li>
+</ul>
+</div>
+
+<!-- 15 OWASP TOP 10 SCANNER -->
+<h2 id="owasp">15. OWASP Top 10 Scanner</h2>
+<p class="lede">The OWASP Top 10 is a list of the 10 most critical security risks for web applications. APINexus can scan your API for these vulnerabilities automatically. The scan is non-destructive — it sends test payloads but doesn't damage your data.</p>
+
+<h3>15.1 What is the OWASP Top 10?</h3>
+<p>The OWASP Top 10 includes risks like: injection attacks (sending malicious code through input fields), broken authentication (weak login mechanisms), sensitive data exposure (data sent without encryption), and more. APINexus checks for these by sending specially crafted test requests.</p>
+
+<h3>15.2 Running a Security Scan — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Save requests to a collection:</strong> Save the API requests you want to scan into a collection. Include requests with parameters (query params, body fields) — the scanner needs inputs to test for injection.</div>
+<div class="step"><strong>Right-click the collection:</strong> In the sidebar, right-click (or click ••• on) the collection.</div>
+<div class="step"><strong>Select OWASP Security Scan:</strong> Click the <strong>OWASP Security Scan</strong> option (shield icon). A configuration dialog opens.</div>
+<div class="step"><strong>Review the scan categories:</strong> The dialog shows the OWASP Top 10 categories that will be tested. You can check/uncheck categories if you want to focus on specific ones.</div>
+<div class="step"><strong>Start the scan:</strong> Click <strong>Start Scan</strong>. APINexus begins sending test payloads to each endpoint in the collection.</div>
+<div class="step"><strong>Wait for completion:</strong> The scan may take several minutes depending on the number of requests and categories. A progress bar shows how far along the scan is.</div>
+<div class="step"><strong>Review the report:</strong> When the scan finishes, a report appears showing:
+<ul>
+<li><strong>Category:</strong> Which OWASP risk was tested (e.g., "A1: Injection")</li>
+<li><strong>Endpoint:</strong> Which request was tested</li>
+<li><strong>Result:</strong> PASS (not vulnerable) or FAIL (potential vulnerability found)</li>
+<li><strong>Details:</strong> What payload was sent and how the server responded</li>
+<li><strong>Recommendation:</strong> How to fix the vulnerability</li>
+</ul>
+</div>
+<div class="step"><strong>Export the report (optional):</strong> If available, click <strong>Export Report</strong> to save the scan results as a file for sharing with your security team.</li>
+</div>
+
+<div class="callout warn"><div class="title">⚠️ Authorization Required</div><p>Only scan APIs you own or have explicit written permission to test. Unauthorized security scanning can be illegal. The scanner is designed to be non-destructive, but always get permission first.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Start scan</strong> → Progress bar shows scan in progress</li>
+<li><strong>Each category</strong> → Tested with appropriate payloads for that OWASP risk</li>
+<li><strong>Report</strong> → Per-endpoint, per-category PASS/FAIL with details</li>
+<li><strong>Vulnerability found</strong> → Red FAIL with payload, response, and fix recommendation</li>
+<li><strong>No vulnerability</strong> → Green PASS for that category/endpoint</li>
+</ul>
+</div>
+
+<!-- 16 JMETER EXPORT -->
+<h2 id="jmeter">16. JMeter Test Plan Export</h2>
+<p class="lede">Apache JMeter is a popular open-source load testing tool. APINexus can export your collection as a JMeter test plan file (.jmx), so you can run advanced load tests in JMeter without manually recreating all your requests.</p>
+
+<h3>16.1 What is JMeter?</h3>
+<p>JMeter is a Java-based tool for performance and load testing. It's very powerful but can be complex to set up. By exporting from APINexus, you get a ready-to-run JMeter plan with all your requests, parameters, and headers pre-configured.</p>
+
+<h3>16.2 Exporting a JMeter Test Plan — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Save requests to a collection:</strong> Ensure your API requests are saved in a collection with all the correct URLs, methods, headers, and body data.</div>
+<div class="step"><strong>Right-click the collection:</strong> In the sidebar, right-click (or click ••• on) the collection you want to export.</div>
+<div class="step"><strong>Select Export to JMeter:</strong> Click the <strong>Export to JMeter</strong> option (flask icon) from the context menu.</div>
+<div class="step"><strong>Save the .jmx file:</strong> A file save dialog appears. Choose where to save the file, type a filename (e.g., <code>my-api-test.jmx</code>), and click <strong>Save</strong>.</div>
+<div class="step"><strong>Open in JMeter:</strong> Launch Apache JMeter (if installed). Click <strong>File → Open</strong> and select the <code>.jmx</code> file you just saved. The test plan loads with all your requests as "HTTP Request" samplers inside a Thread Group.</div>
+<div class="step"><strong>Run in JMeter:</strong> Configure the number of threads (users) and ramp-up in JMeter, then click the green Start button to run the load test.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>The exported JMeter plan includes a Thread Group with all your requests as HTTP Samplers, plus a View Results Tree listener so you can see responses. You may need to adjust authentication headers or variables for JMeter's format.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Export .jmx</strong> → File saved with all requests, methods, URLs, headers, and body data</li>
+<li><strong>Open in JMeter</strong> → Thread Group with HTTP Request samplers for each APINexus request</li>
+<li><strong>Headers preserved</strong> → Header Manager elements included in the plan</li>
+<li><strong>Body data preserved</strong> → POST/PUT body data included in samplers</li>
+</ul>
+</div>
+
+<!-- 17 LIGHT & DARK THEME -->
+<h2 id="theme">17. Light &amp; Dark Theme</h2>
+<p class="lede">APINexus supports both a light theme (white background, dark text) and a dark theme (dark background, light text). You can switch between them at any time — your preference is saved automatically.</p>
+
+<h3>17.1 Switching Themes — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Find the theme toggle:</strong> In the top menu bar, look for a <strong>Theme</strong> button or a sun/moon icon (☀/🌙).</div>
+<div class="step"><strong>Click to toggle:</strong> Click the button. The entire interface instantly switches between light and dark mode.</div>
+<div class="step"><strong>Verify persistence:</strong> Close APINexus and reopen it. Your theme preference is remembered — it loads in the same theme you last selected.</div>
+</div>
+
+<h3>17.2 When to Use Each Theme</h3>
+<table><thead><tr><th>Theme</th><th>Best for</th></tr></thead><tbody>
+<tr><td class="wide"><strong>Light (default)</strong></td><td>Daytime use, well-lit offices, presentations, screenshots for documentation</td></tr>
+<tr><td class="wide"><strong>Dark</strong></td><td>Nighttime use, dimly lit environments, reducing eye strain during long testing sessions</td></tr>
+</tbody></table>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Toggle theme</strong> → Entire UI switches instantly between light and dark</li>
+<li><strong>Persistence</strong> → Theme preference saved and restored on app restart</li>
+<li><strong>All panels</strong> → Sidebar, workspace, response area, dialogs all respect the theme</li>
+</ul>
+</div>
+
+<!-- 18 WEBSOCKET -->
+<h2 id="websocket">18. WebSocket Client <span class="badge-new">NEW</span></h2>
+<p class="lede">WebSocket is a technology that allows a continuous, two-way connection between your computer and a server. Unlike regular HTTP requests (where you send a request and get one response back), a WebSocket connection stays open — you can send and receive many messages in real time.</p>
+<p>This is useful for testing chat applications, live notifications, real-time stock tickers, and any system that pushes data to you without you having to ask for it each time.</p>
+
+<h3>18.1 What is WebSocket?</h3>
+<p>Think of WebSocket like a phone call — once connected, both sides can talk back and forth freely until someone hangs up. Regular HTTP is more like sending a letter — you send a message and wait for a reply.</p>
+<p>WebSocket URLs start with <code>ws://</code> (unencrypted) or <code>wss://</code> (encrypted, like HTTPS).</p>
+
+<h3>18.2 How to Use the WebSocket Client — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> Click the <strong>+</strong> button in the tab bar at the top of the workspace area. A new blank request tab opens.</div>
+<div class="step"><strong>Switch to WebSocket mode:</strong> At the top of the workspace, you will see two buttons: <strong>HTTP</strong> and <strong>WebSocket</strong>. Click <strong>WebSocket</strong>. The interface will change to show a WebSocket-specific layout.</div>
+<div class="step"><strong>Enter the WebSocket URL:</strong> In the URL input box, type or paste: <code>wss://echo.websocket.events</code><br><em>This is a free public test server that simply echoes back whatever you send to it — perfect for testing.</em></div>
+<div class="step"><strong>(Optional) Add custom headers:</strong> If your WebSocket server requires custom headers (like authentication tokens), click the <strong>Connection Headers</strong> section to expand it. Add key-value pairs just like you would for HTTP headers.</div>
+<div class="step"><strong>Connect:</strong> Click the green <strong>Connect</strong> button. The status indicator next to it should turn green and display <strong>"Connected"</strong>. You will also see a system message (SYS) in the message log saying "Connected".</div>
+<div class="step"><strong>Send a plain text message:</strong> In the text box at the bottom, type: <code>Hello APINexus!</code> Then click the <strong>Send</strong> button (or press <kbd>Ctrl+Enter</kbd>).</div>
+<div class="step"><strong>Observe the echo:</strong> In the message log area, you should see two entries:
+<ul>
+<li>A row with <strong>↑ SENT</strong> showing your message "Hello APINexus!"</li>
+<li>A row with <strong>↓ RECV</strong> showing the echo reply "Hello APINexus!"</li>
+</ul>
+</div>
+<div class="step"><strong>Send a JSON message:</strong> In the send box, type: <code>{"action": "test", "value": 42}</code> and click <strong>Send</strong>. The message log will show this as a highlighted JSON entry, and the echo will come back highlighted as well.</div>
+<div class="step"><strong>Check the message counter:</strong> Look at the status bar — it shows a count of received messages. Each time the server sends you something, this number increases.</div>
+<div class="step"><strong>Disconnect:</strong> Click the red <strong>Disconnect</strong> button. The status indicator should go back to "Disconnected", and a SYS message will appear saying "Closed (code: 1000)".</div>
+</div>
+
+<h3>18.3 Testing Error Scenarios</h3>
+<div class="steps">
+<div class="step"><strong>Test an invalid URL:</strong> In the URL box, type <code>wss://invalid.example.com</code> and click <strong>Connect</strong>. You should see an error message appear in the message log (red text) indicating the connection failed.</div>
+<div class="step"><strong>Test sending while disconnected:</strong> Disconnect first, then try typing a message and clicking <strong>Send</strong>. You should see an error message saying "Not connected".</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Connect to valid WS server</strong> → Green dot, "Connected" status, SYS "Connected" message</li>
+<li><strong>Send plain text</strong> → ↑ SENT row appears, ↓ RECV echo appears</li>
+<li><strong>Send JSON</strong> → JSON is syntax-highlighted in the message log</li>
+<li><strong>Disconnect</strong> → Status goes back, SYS "Closed (code: 1000)" message</li>
+<li><strong>Invalid URL</strong> → Error message in red in the message log</li>
+<li><strong>Tab bar</strong> → Shows "WS" in yellow for WebSocket tabs</li>
+</ul>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>The tab bar shows "WS" in yellow for WebSocket tabs, so you can easily tell them apart from regular HTTP tabs.</p></div>
+
+<!-- 19 GRAPHQL -->
+<h2 id="graphql">19. GraphQL Mode <span class="badge-new">NEW</span></h2>
+<p class="lede">GraphQL is a query language for APIs. Instead of making multiple requests to different endpoints (like <code>/users</code>, <code>/posts</code>, <code>/comments</code>), GraphQL lets you ask for exactly the data you need in a single request. Think of it like ordering a custom meal — you specify exactly what ingredients you want, and the server brings back exactly that.</p>
+
+<h3>19.1 What is GraphQL?</h3>
+<p>With a regular REST API, if you want a user's name and their posts, you might need to call <code>/users/1</code> and then <code>/users/1/posts</code> — two separate requests. With GraphQL, you write a single <strong>query</strong> that asks for both, and the server returns everything in one response.</p>
+<p>A GraphQL query looks like this:</p>
+<pre><code>query {
+  user(id: 1) {
+    name
+    posts {
+      title
+    }
+  }
+}</code></pre>
+
+<h3>19.2 How to Use GraphQL Mode — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> Click the <strong>+</strong> button in the tab bar.</div>
+<div class="step"><strong>Enter the GraphQL endpoint URL:</strong> In the URL bar, paste: <code>https://countries.trevorblades.com/graphql</code><br><em>This is a free public GraphQL API that returns country information — perfect for testing.</em></div>
+<div class="step"><strong>Switch to GraphQL body type:</strong> Click the <strong>Body</strong> tab below the URL bar. You will see radio buttons: None, JSON, GraphQL, Form URL-Encoded, Raw. Click <strong>GraphQL</strong>.</div>
+<div class="step"><strong>Notice the auto-switch:</strong> When you select GraphQL, the method automatically changes from GET to POST (GraphQL always uses POST). The body area splits into two panes: <strong>Query</strong> (left) and <strong>Variables</strong> (right).</div>
+<div class="step"><strong>Enter the query:</strong> In the left <strong>Query</strong> pane, paste:
+<pre><code>query {
+  countries {
+    code
+    name
+    capital
+    currency
+  }
+}</code></pre>
+</div>
+<div class="step"><strong>Leave Variables empty:</strong> In the right <strong>Variables</strong> pane, you can leave it empty or type <code>{}</code>.</div>
+<div class="step"><strong>Send the request:</strong> Click the blue <strong>Send</strong> button at the top. The response area at the bottom will show a JSON response with a list of countries, each with their code, name, capital, and currency.</div>
+</div>
+
+<h3>19.3 Using Variables in GraphQL</h3>
+<p>Variables let you reuse the same query with different values — like a template with blanks to fill in.</p>
+<div class="steps">
+<div class="step"><strong>Change the query:</strong> In the Query pane, replace the previous query with:
+<pre><code>query ($code: ID!) {
+  country(code: $code) {
+    name
+    capital
+    languages { name }
+  }
+}</code></pre>
+</div>
+<div class="step"><strong>Enter the variable value:</strong> In the Variables pane, paste:
+<pre><code>{"code": "US"}</code></pre>
+</div>
+<div class="step"><strong>Send:</strong> Click <strong>Send</strong>. The response should show data for the United States — its name ("United States"), capital ("Washington, D.C."), and a list of spoken languages.</div>
+<div class="step"><strong>Try a different country:</strong> Change the Variables to <code>{"code": "IN"}</code> and click <strong>Send</strong> again. You should now see data for India.</div>
+</div>
+
+<h3>19.4 Schema Introspection</h3>
+<p>"Introspection" means asking the server to describe itself — what types of data it offers and what fields are available. It's like asking a restaurant for their menu before ordering.</p>
+<div class="steps">
+<div class="step"><strong>Click the Introspect button:</strong> Below the GraphQL editor, click the <strong>🔍 Introspect Schema</strong> button. It will say "Loading…" while it queries the server.</div>
+<div class="step"><strong>View the schema:</strong> A modal window will pop up showing all the types and fields available in the API. Each type shows its name, kind (OBJECT, INTERFACE, etc.), and a list of fields with their return types.</div>
+<div class="step"><strong>Close the modal:</strong> Click the <strong>Close</strong> button or click outside the modal to dismiss it.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Select GraphQL body type</strong> → Split pane appears, method switches to POST, Content-Type auto-set to application/json</li>
+<li><strong>Send query</strong> → POST request sent with <code>{"query":"...","variables":{...}}</code> body</li>
+<li><strong>Variables work</strong> → Variables JSON is merged into the request body correctly</li>
+<li><strong>Introspection</strong> → Modal shows all types, fields, and their return types</li>
+</ul>
+</div>
+
+<!-- 20 VISUALIZATION -->
+<h2 id="visualization">20. Response Visualization <span class="badge-new">NEW</span></h2>
+<p class="lede">When an API returns a list of items (a JSON array), it can be hard to read through hundreds of lines of raw JSON. APINexus can automatically display this data as a <strong>table</strong> or a <strong>chart</strong>, making it much easier to understand at a glance.</p>
+
+<h3>20.1 What is Response Visualization?</h3>
+<p>If the API response is a JSON array (a list of objects), APINexus adds two extra tabs in the response area: <strong>Table</strong> and <strong>Chart</strong>. If the response is not a list (e.g., a single object or an error message), these tabs will not appear.</p>
+
+<h3>20.2 How to Use Table View — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a new tab:</strong> Click the <strong>+</strong> button in the tab bar.</div>
+<div class="step"><strong>Set up the request:</strong> Leave the method as <strong>GET</strong>. In the URL bar, paste: <code>https://jsonplaceholder.typicode.com/users</code></div>
+<div class="step"><strong>Send:</strong> Click the blue <strong>Send</strong> button. Wait for the response to load.</div>
+<div class="step"><strong>Check the response tabs:</strong> In the response area at the bottom, you should see tabs: <strong>Body | Headers | Table</strong>. The "Table" tab appears because the response is a JSON array.</div>
+<div class="step"><strong>Click the Table tab:</strong> The response data is now displayed as a clean HTML table. Each column header comes from the keys in the JSON objects (e.g., id, name, username, email). Each row represents one user.</div>
+<div class="step"><strong>Hover over rows:</strong> Move your mouse over the table rows — they will highlight to make it easier to read across a row.</div>
+</div>
+
+<h3>20.3 How to Use Chart View</h3>
+<div class="steps">
+<div class="step"><strong>Find a suitable endpoint:</strong> The Chart tab appears when the JSON array contains at least one numeric field (numbers). Try: <code>https://jsonplaceholder.typicode.com/posts</code></div>
+<div class="step"><strong>Send the request:</strong> Click <strong>Send</strong> and wait for the response.</div>
+<div class="step"><strong>Click the Chart tab:</strong> If numeric fields are detected, you will see horizontal bar charts. Each bar represents a numeric value, and the length of the bar is proportional to the value. A color legend at the bottom shows which color corresponds to which field.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>Table view caps at 500 rows for performance. Chart view caps at 50 rows. Both show a notice when the data is truncated (cut short).</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>JSON array response</strong> → Table and Chart tabs appear alongside Body and Headers</li>
+<li><strong>Non-array response</strong> → Only Body and Headers tabs (no Table/Chart)</li>
+<li><strong>Table view</strong> → Proper HTML table with headers from object keys, hover row highlighting</li>
+<li><strong>Chart view</strong> → Horizontal bar chart for numeric fields with color legend</li>
+</ul>
+</div>
+
+<!-- 21 EXTRACTION -->
+<h2 id="extraction">21. Variable Extraction <span class="badge-new">NEW</span></h2>
+<p class="lede">Variable Extraction lets you automatically pull a value from an API response and save it as an environment variable. This is incredibly useful when one API call returns an ID or token that you need to use in a subsequent call.</p>
+
+<h3>21.1 What is Variable Extraction?</h3>
+<p>Imagine you call a "Create Post" API and it returns <code>{"id": 101}</code>. You then want to call a "Get Post" API using that ID. Instead of manually copying the number 101 and pasting it into the next request's URL, you can set up an extraction rule that says: "Take the <code>id</code> from the response and save it as <code>newPostId</code>". Then you can use <code>{{newPostId}}</code> in any subsequent request's URL, headers, or body.</p>
+
+<h3>21.2 How to Set Up Variable Extraction — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Ensure you have an environment:</strong> Click the <strong>⚙</strong> (gear) icon in the top menu bar. If you don't have an environment, click <strong>+ Add Environment</strong>, name it (e.g., "Test Env"), and add at least one variable (e.g., key: <code>baseUrl</code>, value: <code>https://jsonplaceholder.typicode.com</code>). Click <strong>Save</strong>. Select this environment from the dropdown in the top menu bar.</div>
+<div class="step"><strong>Set up the request:</strong> Change the method to <strong>POST</strong>. In the URL bar, type: <code>https://jsonplaceholder.typicode.com/posts</code></div>
+<div class="step"><strong>Add a JSON body:</strong> Click the <strong>Body</strong> tab, select <strong>JSON</strong>, and paste:
+<pre><code>{
+  "title": "Test Post",
+  "body": "Hello World",
+  "userId": 1
+}</code></pre>
+</div>
+<div class="step"><strong>Go to the Extract tab:</strong> Click the <strong>Extract</strong> tab in the request panel (between Scripts and Docs).</div>
+<div class="step"><strong>Add an extraction rule:</strong> Click the <strong>+ Add Extraction Rule</strong> button. A new row appears with three fields.</div>
+<div class="step"><strong>Configure the rule:</strong>
+<ul>
+<li><strong>Source:</strong> Click the dropdown and select <code>Response Body</code></li>
+<li><strong>Path:</strong> Type <code>id</code> (this tells APINexus to look for a field called "id" in the JSON response)</li>
+<li><strong>Variable Name:</strong> Type <code>newPostId</code> (this is the name of the environment variable that will be created)</li>
+</ul>
+</div>
+<div class="step"><strong>Add another rule (optional):</strong> Click <strong>+ Add Extraction Rule</strong> again. Set Source to <code>Response Body</code>, Path to <code>userId</code>, Variable Name to <code>postUserId</code>.</div>
+<div class="step"><strong>Send the request:</strong> Click the blue <strong>Send</strong> button. Wait for the response.</div>
+<div class="step"><strong>Verify the extraction:</strong> Click the <strong>⚙</strong> (gear) icon in the top menu bar to open the Environments dialog. Look at your environment variables — you should now see <code>newPostId</code> with a value (like 101) and <code>postUserId</code> with a value (like 1). These were automatically set from the response!</div>
+<div class="step"><strong>Use the extracted variable:</strong> Open a new tab. Set the method to <strong>GET</strong>. In the URL bar, type: <code>https://jsonplaceholder.typicode.com/posts/{{newPostId}}</code>. Click <strong>Send</strong>. The <code>{{newPostId}}</code> will be automatically replaced with the actual value (e.g., 101) before the request is sent.</div>
+</div>
+
+<h3>21.3 Path Syntax Reference</h3>
+<table><thead><tr><th>Path</th><th>What it extracts</th></tr></thead><tbody>
+<tr><td class="wide"><code>title</code></td><td>The top-level <code>title</code> field from the JSON response body</td></tr>
+<tr><td class="wide"><code>data.token</code></td><td>A <code>token</code> field nested inside a <code>data</code> object</td></tr>
+<tr><td class="wide"><code>users[0].id</code></td><td>The <code>id</code> of the first item in a <code>users</code> array</td></tr>
+<tr><td class="wide"><code>content-type</code></td><td>The value of the "content-type" response header (when Source is set to "Response Header")</td></tr>
+</tbody></table>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>You can extract from both the response body (JSON data) and the response headers (metadata like content-type, server, etc.). Just change the Source dropdown.</p></div>
+
+<!-- 22 SCRIPTS -->
+<h2 id="scripts">22. Pre-request &amp; Test Scripts <span class="badge-new">NEW</span></h2>
+<p class="lede">Scripts let you automate tasks before and after sending a request. <strong>Pre-request scripts</strong> run before the request is sent (e.g., to generate a timestamp or compute a signature). <strong>Test scripts</strong> run after the response comes back (e.g., to check if the status code is 200 or if the response contains an expected value).</p>
+
+<h3>22.1 What Are Scripts?</h3>
+<p>Scripts are small pieces of JavaScript code that run automatically. You don't need to be a programmer to use them — you can copy and paste the examples below. APINexus uses a Postman-compatible <code>pm.*</code> API, so any Postman script you find online will work here too.</p>
+
+<h3>22.2 How to Use a Pre-request Script — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Set up a request:</strong> Open a new tab. Set method to <strong>GET</strong>. URL: <code>https://jsonplaceholder.typicode.com/posts/1</code></div>
+<div class="step"><strong>Ensure you have an active environment:</strong> Select an environment from the dropdown in the top menu bar. (If you don't have one, create it via the ⚙ gear icon.)</div>
+<div class="step"><strong>Go to the Scripts tab:</strong> Click the <strong>Scripts</strong> tab in the request panel.</div>
+<div class="step"><strong>Enter the pre-request script:</strong> In the top text area (labeled "Pre-request Script"), paste:
+<pre><code>pm.environment.set("timestamp", Date.now().toString());
+console.log("Pre-request ran at", new Date().toISOString());</code></pre>
+</div>
+<div class="step"><strong>Send the request:</strong> Click <strong>Send</strong>.</div>
+<div class="step"><strong>Verify:</strong> Click the <strong>⚙</strong> gear icon to open the Environments dialog. You should see a new variable called <code>timestamp</code> with the current time as its value. Also, look in the Scripts tab — below the editors, you should see console output saying "Pre-request ran at…" with a timestamp.</div>
+</div>
+
+<h3>22.3 How to Use a Test Script — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Same request as above:</strong> Stay on the same request tab.</div>
+<div class="step"><strong>Go to the Scripts tab:</strong> Click the <strong>Scripts</strong> tab.</div>
+<div class="step"><strong>Enter the test script:</strong> In the bottom text area (labeled "Test Script"), paste:
+<pre><code>pm.test("Status is 200", () => {
+  pm.expect(pm.response.code).to.equal(200);
+});
+
+pm.test("Has userId field", () => {
+  const body = pm.response.json();
+  pm.expect(body.userId).to.be.above(0);
+});
+
+pm.test("Response time under 2s", () => {
+  pm.expect(pm.response.responseTime).to.be.below(2000);
+});
+
+console.log("Response size:", pm.response.responseSize, "bytes");</code></pre>
+</div>
+<div class="step"><strong>Send the request:</strong> Click <strong>Send</strong>.</div>
+<div class="step"><strong>Check the test results:</strong> In the response area at the bottom, a new tab called <strong>Tests (3/3)</strong> should appear. Click it to see the results:
+<ul>
+<li>✓ "Status is 200" — green checkmark (pass)</li>
+<li>✓ "Has userId field" — green checkmark (pass)</li>
+<li>✓ "Response time under 2s" — green checkmark (pass)</li>
+</ul>
+If any test fails, it will show a red ✗ with an error message explaining what went wrong.
+</div>
+<div class="step"><strong>Check the console output:</strong> Go back to the <strong>Scripts</strong> tab and look below the editors. You should see console output showing the response size in bytes.</div>
+</div>
+
+<h3>22.4 Available pm.* API Reference</h3>
+<table><thead><tr><th>Method</th><th>What it does</th></tr></thead><tbody>
+<tr><td class="wide"><code>pm.environment.get("key")</code></td><td>Gets the value of an environment variable</td></tr>
+<tr><td class="wide"><code>pm.environment.set("key", "value")</code></td><td>Sets (creates or updates) an environment variable</td></tr>
+<tr><td class="wide"><code>pm.environment.unset("key")</code></td><td>Removes an environment variable</td></tr>
+<tr><td class="wide"><code>pm.response.code</code></td><td>The HTTP status code (a number, like 200 or 404)</td></tr>
+<tr><td class="wide"><code>pm.response.json()</code></td><td>Parses the response body as a JSON object</td></tr>
+<tr><td class="wide"><code>pm.response.text()</code></td><td>Gets the response body as plain text</td></tr>
+<tr><td class="wide"><code>pm.response.headers</code></td><td>An object containing all response headers</td></tr>
+<tr><td class="wide"><code>pm.response.responseTime</code></td><td>The response time in milliseconds</td></tr>
+<tr><td class="wide"><code>pm.response.responseSize</code></td><td>The response size in bytes</td></tr>
+<tr><td class="wide"><code>pm.test("name", fn)</code></td><td>Defines a test with a name and a function that checks something</td></tr>
+<tr><td class="wide"><code>pm.expect(value)</code></td><td>Starts a Chai-style assertion chain (e.g., <code>.to.equal(200)</code>, <code>.to.be.above(0)</code>)</td></tr>
+<tr><td class="wide"><code>console.log(...)</code></td><td>Outputs text to the script console (shown below the editors)</td></tr>
+</tbody></table>
+
+<div class="callout warn"><div class="title">⚠️ Note</div><p>Scripts run in a sandboxed environment. They cannot access the DOM (the web page), Node.js modules, or make network requests directly. They are synchronous only — async/await is not supported.</p></div>
+
+<!-- 23 FOLDERS -->
+<h2 id="folders">23. Folder Organization <span class="badge-new">NEW</span></h2>
+<p class="lede">Folders let you organize your saved requests into groups within a collection. For example, you might have folders called "User Endpoints", "Auth Endpoints", and "Product Endpoints" all within a single collection. Folders can also contain sub-folders for deeper organization.</p>
+
+<h3>23.1 How to Create a Folder — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Create a collection first:</strong> If you don't have a collection yet, click the <strong>+</strong> button in the sidebar to create one. Name it (e.g., "My API Tests").</div>
+<div class="step"><strong>Hover over the collection:</strong> Move your mouse over the collection name in the left sidebar. A small <strong>+ Folder</strong> link will appear at the bottom of the collection.</div>
+<div class="step"><strong>Click + Folder:</strong> Click the <strong>+ Folder</strong> link. A dialog box will appear asking for a folder name.</div>
+<div class="step"><strong>Name the folder:</strong> Type a name (e.g., "User Endpoints") and click <strong>OK</strong>. The folder appears under the collection with a 📂 icon.</div>
+<div class="step"><strong>Expand/collapse:</strong> Click the folder name to expand or collapse it. When expanded, you can see the requests inside. When collapsed, they are hidden to keep the sidebar clean.</div>
+</div>
+
+<h3>23.2 How to Save a Request into a Folder</h3>
+<div class="steps">
+<div class="step"><strong>Build your request:</strong> Set up a request (method, URL, body, etc.) in the workspace.</div>
+<div class="step"><strong>Click Save:</strong> Click the <strong>Save</strong> button next to the Send button.</div>
+<div class="step"><strong>Name the request:</strong> Type a name for the request (e.g., "Get User by ID") and click <strong>OK</strong>.</div>
+<div class="step"><strong>Choose the collection:</strong> If you have multiple collections, a dialog will ask you to pick one. Select the collection that contains your folder.</div>
+<div class="step"><strong>Choose the folder:</strong> A dialog will appear showing all folders in the collection (including sub-folders). Select the folder you want (e.g., "User Endpoints") or choose <strong>(Root Level)</strong> to save at the top level of the collection. Click <strong>OK</strong>.</div>
+<div class="step"><strong>Verify:</strong> Look at the sidebar — your saved request should appear inside the folder you selected.</div>
+</div>
+
+<h3>23.3 How to Delete a Folder</h3>
+<div class="steps">
+<div class="step"><strong>Find the folder:</strong> In the sidebar, locate the folder you want to delete.</div>
+<div class="step"><strong>Click the ✕:</strong> Hover over the folder name and click the small <strong>✕</strong> button that appears on the right side.</div>
+<div class="step"><strong>Confirm deletion:</strong> A confirmation dialog will appear warning you that deleting the folder will also delete all requests inside it. Click <strong>OK</strong> to confirm or <strong>Cancel</strong> to abort.</div>
+</div>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>Existing collections that have a flat <code>requests</code> array will continue to work — the sidebar renders both the old format and the new folder-based format. You can add folders to old collections without any migration.</p></div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Create folder</strong> → 📂 icon appears, indented under collection, click to toggle expand/collapse</li>
+<li><strong>Multiple folders</strong> → Each folder is independently collapsible</li>
+<li><strong>Delete folder</strong> → Confirmation dialog, removes folder and all contained requests</li>
+<li><strong>Persistence</strong> → Folders survive app restart (stored in the JSON store)</li>
+<li><strong>Export/Import</strong> → Folders are preserved when exporting and importing collections</li>
+</ul>
+</div>
+
+<!-- 24 DOCS -->
+<h2 id="docs">24. Request Documentation <span class="badge-new">NEW</span></h2>
+<p class="lede">The Docs tab lets you write a description for each request using Markdown — a simple text formatting language. This description is saved with the request and included when you export a collection. It helps team members understand what each request does without having to figure it out from the URL and parameters.</p>
+
+<h3>24.1 What is Markdown?</h3>
+<p>Markdown is a way to format text using simple symbols. For example:</p>
+<ul>
+<li>Type <code># My Heading</code> to create a big heading</li>
+<li>Type <code>**bold text**</code> to make text <strong>bold</strong></li>
+<li>Type <code>*italic text*</code> to make text <em>italic</em></li>
+<li>Type <code>`code`</code> to show text in a monospace code style</li>
+<li>Type <code>- item</code> to create a bullet list item</li>
+<li>Type <code>[link text](https://example.com)</code> to create a clickable link</li>
+</ul>
+
+<h3>24.2 How to Add Documentation — Step by Step</h3>
+<div class="steps">
+<div class="step"><strong>Open a request:</strong> Open any request tab (or click on a saved request in the sidebar to open it).</div>
+<div class="step"><strong>Click the Docs tab:</strong> Click the <strong>Docs</strong> tab in the request panel (between Extract and Tests).</div>
+<div class="step"><strong>Type your description:</strong> In the text area, type your documentation. For example, paste:
+<pre><code># Get User by ID
+
+This endpoint retrieves a single user from the database.
+
+## Parameters
+- **id** (path): The user's numeric ID
+
+## Notes
+Returns a `404` if the user doesn't exist.
+Uses `{{baseUrl}}` from the active environment.</code></pre>
+</div>
+<div class="step"><strong>Watch the live preview:</strong> Below the text area, a preview panel will render your Markdown in real-time. You should see:
+<ul>
+<li>"Get User by ID" as a large heading</li>
+<li>"This endpoint retrieves…" as normal text</li>
+<li>"Parameters" as a medium heading</li>
+<li>A bullet list with "id (path)" in bold</li>
+<li>"Notes" as a medium heading</li>
+<li>"404" and "{{baseUrl}}" in code style</li>
+</ul>
+</div>
+<div class="step"><strong>Save the request:</strong> Click <strong>Save</strong> to save the request (with its documentation) to a collection.</div>
+<div class="step"><strong>Verify persistence:</strong> Close the tab by clicking the ✕ on the tab. Then go to the sidebar and click the saved request to reopen it. Go to the <strong>Docs</strong> tab — your description should still be there.</div>
+</div>
+
+<h3>24.3 Markdown Syntax Reference</h3>
+<table><thead><tr><th>You type</th><th>You get</th></tr></thead><tbody>
+<tr><td class="wide"><code># Heading</code></td><td>Large heading (H2)</td></tr>
+<tr><td class="wide"><code>## Heading</code></td><td>Medium heading (H3)</td></tr>
+<tr><td class="wide"><code>### Heading</code></td><td>Small heading (H4)</td></tr>
+<tr><td class="wide"><code>**bold**</code></td><td><strong>bold</strong></td></tr>
+<tr><td class="wide"><code>*italic*</code></td><td><em>italic</em></td></tr>
+<tr><td class="wide"><code>`code`</code></td><td><code>code</code> (monospace style)</td></tr>
+<tr><td class="wide"><code>[text](url)</code></td><td>Clickable link</td></tr>
+<tr><td class="wide"><code>- item</code></td><td>Bullet list item</td></tr>
+</tbody></table>
+
+<div class="callout tip"><div class="title">💡 Tip</div><p>Documentation is included when you export a collection. If you export in Postman v2.1 format, descriptions are mapped to Postman's <code>description</code> field and will appear in Postman when imported. If you export in APINexus format, descriptions are preserved natively.</p></div>
+
+<!-- 25 INTEGRATION -->
+<h2 id="integration">25. Integration Testing <span class="badge-new">NEW</span></h2>
+<p class="lede">This section demonstrates how all the new features work together in a real-world workflow. Follow these steps in order to test the full integration.</p>
+
+<h3>25.1 Scenario: Full API Workflow</h3>
+<p>We will: create a collection, add a folder, create a POST request with a JSON body, add documentation, set up variable extraction, add test scripts, send the request, verify everything works, create a second request that uses the extracted variable, and export the collection.</p>
+
+<div class="steps">
+<div class="step"><strong>Create a Collection:</strong> In the left sidebar, click the <strong>+</strong> icon button (New Collection). Type <code>Integration Test</code> and click <strong>OK</strong>.</div>
+<div class="step"><strong>Create a Folder:</strong> Hover your mouse over the "Integration Test" collection in the sidebar. Click the <strong>+ Folder</strong> link that appears. Type <code>Auth</code> and click <strong>OK</strong>.</div>
+<div class="step"><strong>Setup the First Request (POST):</strong> In the main workspace, ensure a new tab is open. Change the method dropdown (next to the URL bar) from <strong>GET</strong> to <strong>POST</strong>. In the URL bar, paste: <code>https://jsonplaceholder.typicode.com/posts</code></div>
+<div class="step"><strong>Add JSON Body:</strong> Click the <strong>Body</strong> tab below the URL bar. Select the <strong>JSON</strong> option. Paste the following into the text area:
+<pre><code>{
+  "title": "My Test Post",
+  "body": "This is a test post.",
+  "userId": 1
+}</code></pre>
+</div>
+<div class="step"><strong>Add Documentation:</strong> Click the <strong>Docs</strong> tab. Type: <code>This endpoint creates a new post and returns the generated post ID.</code></div>
+<div class="step"><strong>Extract Variable:</strong> Click the <strong>Extract</strong> tab. Click <strong>+ Add Extraction Rule</strong>. Set Source to <code>Response Body</code>. In the Path box, type <code>id</code>. In the Variable Name box, type <code>newPostId</code>.</div>
+<div class="step"><strong>Add Test Scripts:</strong> Click the <strong>Scripts</strong> tab. In the bottom text area (labeled "Test Script"), paste:
+<pre><code>pm.test("Created", () => pm.expect(pm.response.code).to.equal(201));
+pm.test("Has ID", () => pm.expect(pm.response.json().id).to.be.above(0));</code></pre>
+</div>
+<div class="step"><strong>Send and Verify:</strong> Click the blue <strong>Send</strong> button at the top. Look at the bottom response area. Click the <strong>Tests (2/2)</strong> tab and ensure both tests show a green checkmark. Click the top-right <strong>⚙</strong> (Manage Environments) button and verify <code>newPostId</code> is listed with a value (like 101). Click the <strong>Docs</strong> tab again and ensure your description is still there.</div>
+<div class="step"><strong>Save the Request:</strong> Click the <strong>Save</strong> button next to Send. Name it <code>Create Post</code>. Select <strong>Integration Test</strong> → <strong>Auth</strong>, and click OK.</div>
+<div class="step"><strong>Setup the Second Request (GET):</strong> Click the <strong>+</strong> icon in the tab bar to open a new tab. Leave the method as <strong>GET</strong>. In the URL bar, paste: <code>https://jsonplaceholder.typicode.com/posts/{{newPostId}}</code></div>
+<div class="step"><strong>Send and Verify Variable:</strong> Click <strong>Send</strong>. Check the response body — it should successfully fetch a post, proving that <code>{{newPostId}}</code> was replaced with the actual number extracted from the previous request.</div>
+<div class="step"><strong>Save the Second Request:</strong> Click <strong>Save</strong>. Name it <code>Get Post</code>. Select <strong>Integration Test</strong> → <strong>Auth</strong> and click OK.</div>
+<div class="step"><strong>Export and Check:</strong> Hover over the "Integration Test" collection in the sidebar, click the three dots (<strong>•••</strong>), and select <strong>↓ Export JSON</strong>. Choose <strong>APINexus format</strong> or <strong>Postman v2.1 format</strong>. Save the file to your computer. Open the saved JSON file in a text editor (like Notepad) and search for the word <code>description</code>. You should see the text you wrote in step 5. Also verify that the <code>Auth</code> folder and both requests ("Create Post" and "Get Post") are present in the exported file.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results Summary</div>
+<ul>
+<li><strong>Tests pass</strong> → Tests (2/2) tab shows both tests with green ✓</li>
+<li><strong>Variable extracted</strong> → <code>newPostId</code> appears in environment with correct value</li>
+<li><strong>Variable resolves</strong> → Second GET request successfully fetches the post using <code>{{newPostId}}</code></li>
+<li><strong>Docs persist</strong> → Documentation is visible in the Docs tab after saving and reopening</li>
+<li><strong>Export includes everything</strong> → Folders, requests, descriptions, and scripts are all in the exported JSON</li>
+<li><strong>Import preserves structure</strong> → Importing the exported file recreates the exact folder structure</li>
+</ul>
+</div>
+
+<!-- 26 RECIPES -->
+<h2 id="recipes">26. End-to-end Recipes</h2>
+<p class="lede">This section provides complete walkthroughs that combine multiple features to accomplish real-world testing tasks. Each recipe is self-contained — you can follow it from start to finish without any prior setup.</p>
+
+<h3>26.1 Recipe: Test a Login Flow with Token Extraction</h3>
+<p><strong>Goal:</strong> Simulate a user logging in, extract the authentication token from the response, and use it to access a protected endpoint.</p>
+<div class="steps">
+<div class="step"><strong>Create an environment:</strong> Click the ⚙ gear icon → + Add Environment → name it "Auth Test". Add a variable <code>baseUrl</code> with value <code>https://jsonplaceholder.typicode.com</code>. Save and select this environment from the dropdown.</div>
+<div class="step"><strong>Create a collection:</strong> Click + in the sidebar → name it "Login Flow Test".</div>
+<div class="step"><strong>Build the "Login" request:</strong> Open a new tab. Method = POST. URL = <code>{{baseUrl}}/posts</code>. Body = JSON:
+<pre><code>{
+  "title": "login",
+  "body": "fake-login-request",
+  "userId": 1
+}</code></pre>
+</div>
+<div class="step"><strong>Set up variable extraction:</strong> Go to the Extract tab. Add a rule: Source = Response Body, Path = <code>id</code>, Variable Name = <code>authToken</code>. (In a real API, you'd extract a token field instead of id.)</div>
+<div class="step"><strong>Add a test script:</strong> Go to the Scripts tab. In the Test Script area, paste:
+<pre><code>pm.test("Login successful", () => pm.expect(pm.response.code).to.equal(201));
+pm.test("Token received", () => pm.expect(pm.response.json().id).to.be.above(0));</code></pre>
+</div>
+<div class="step"><strong>Send and verify:</strong> Click Send. Check Tests (2/2) — both should pass. Open the ⚙ dialog — <code>authToken</code> should have a value (like 101).</div>
+<div class="step"><strong>Build the "Protected" request:</strong> Open a new tab. Method = GET. URL = <code>{{baseUrl}}/posts/{{authToken}}</code>. Go to the Auth tab → select Bearer Token → enter <code>{{authToken}}</code> as the token value.</div>
+<div class="step"><strong>Send the protected request:</strong> Click Send. The URL should resolve to <code>https://jsonplaceholder.typicode.com/posts/101</code> and return a 200 with the post data.</div>
+<div class="step"><strong>Save both requests:</strong> Save the first as "Login" and the second as "Get Protected Resource" — both in the "Login Flow Test" collection.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results</div>
+<ul>
+<li>Login POST → 201 Created, <code>authToken</code> variable set automatically</li>
+<li>Protected GET → 200 OK, uses the extracted token in the URL and Auth header</li>
+<li>Both tests pass → Tests (2/2) tab shows green ✓</li>
+</ul>
+</div>
+
+<h3>26.2 Recipe: Import OpenAPI, Organize, and Run Regression</h3>
+<p><strong>Goal:</strong> Import an OpenAPI spec, organize the requests into folders, set baselines, and run a regression test.</p>
+<div class="steps">
+<div class="step"><strong>Import the spec:</strong> Download <code>https://petstore3.swagger.io/api/v3/openapi.json</code> to your computer. In APINexus, click File → Import Collection → select the file. A "Swagger Petstore" collection appears.</div>
+<div class="step"><strong>Create folders:</strong> Hover over the collection → click + Folder → name it "Pet". Create another folder called "Store". Create a third called "User".</div>
+<div class="step"><strong>Move requests to folders:</strong> Click each request in the collection to open it, then click Save → choose the appropriate folder (e.g., /pet/* requests go in "Pet", /store/* in "Store", /user/* in "User").</div>
+<div class="step"><strong>Send and baseline:</strong> Open each request, click Send, then click Set Baseline. Repeat for all requests.</div>
+<div class="step"><strong>Run regression:</strong> Right-click the collection → Run Regression Test → configure options (enable Compare Status and Compare Body) → click Start.</div>
+<div class="step"><strong>Review:</strong> All requests should PASS (green ✓) since nothing has changed since baselining.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results</div>
+<ul>
+<li>Import → All endpoints from the spec appear as requests</li>
+<li>Folders → Requests organized into Pet, Store, User folders</li>
+<li>Regression → All requests PASS (green ✓) against baselines</li>
+</ul>
+</div>
+
+<h3>26.3 Recipe: WebSocket Chat Simulation</h3>
+<p><strong>Goal:</strong> Connect to a WebSocket server, send multiple messages, and verify the echo responses.</p>
+<div class="steps">
+<div class="step"><strong>Open a WebSocket tab:</strong> Click + in the tab bar, then click the <strong>WebSocket</strong> button at the top of the workspace.</div>
+<div class="step"><strong>Connect:</strong> URL = <code>wss://echo.websocket.events</code>. Click Connect. Status should show "Connected" (green).</div>
+<div class="step"><strong>Send 3 messages:</strong> Type and send each of these one at a time:
+<ul>
+<li><code>{"type":"join","room":"general"}</code></li>
+<li><code>{"type":"message","text":"Hello everyone!"}</code></li>
+<li><code>{"type":"leave","room":"general"}</code></li>
+</ul>
+</div>
+<div class="step"><strong>Verify echoes:</strong> The message log should show 3 ↑ SENT rows and 3 ↓ RECV rows (the echo of each message).</div>
+<div class="step"><strong>Check counter:</strong> The received message counter should show 3.</div>
+<div class="step"><strong>Disconnect:</strong> Click Disconnect. A SYS "Closed" message should appear.</div>
+</div>
+
+<div class="expect"><div class="title">✅ Expected Results</div>
+<ul>
+<li>Connect → Green status, SYS "Connected" message</li>
+<li>3 messages sent → 3 ↑ SENT rows, 3 ↓ RECV echo rows</li>
+<li>Counter → Shows 3 received messages</li>
+<li>Disconnect → SYS "Closed (code: 1000)" message</li>
+</ul>
+</div>
+
+<!-- 27 TROUBLE -->
+<h2 id="trouble">27. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Fix</th></tr></thead><tbody>
+<tr><td class="wide">Request returns "Network Error"</td><td>The URL may be incorrect, the server may be down, or you may be behind a corporate proxy/firewall. Check the URL in a browser first. Ensure you include <code>https://</code> at the beginning.</td></tr>
+<tr><td class="wide">{{variables}} not being replaced</td><td>Make sure you have selected an environment from the dropdown in the top menu bar. If it says "No Environment", variables won't be resolved. Also check that the variable name in {{...}} exactly matches the Key in your environment.</td></tr>
+<tr><td class="wide">Response body shows raw text instead of formatted JSON</td><td>The server may not be returning a <code>Content-Type: application/json</code> header. APINexus auto-formats JSON only when the content type is detected. Try clicking the "Raw" vs "Pretty" toggle in the response area.</td></tr>
+<tr><td class="wide">WebSocket connection fails immediately</td><td>Check that the URL starts with <code>ws://</code> or <code>wss://</code> (not <code>http://</code> or <code>https://</code>). Verify the server is running and accessible from your network.</td></tr>
+<tr><td class="wide">Test scripts not running</td><td>Ensure the script is in the correct editor (pre-request vs test). Test scripts run only after a response is received. Check the console output below the editors for error messages.</td></tr>
+<tr><td class="wide">Imported collection missing folders/requests</td><td>Ensure the file is valid JSON. If importing a Postman file, make sure it's v2.1 format. If importing an APINexus file, check that the <code>schema</code> field matches <code>apinexus-collection/v1</code>.</td></tr>
+<tr><td class="wide">GraphQL introspection button shows error</td><td>The server may not support introspection (some servers disable it for security). Try sending a regular query first to confirm the endpoint is working.</td></tr>
+<tr><td class="wide">Table/Chart tabs not appearing in response</td><td>These tabs only appear when the response is a JSON array (a list). If the response is a single object or an error, the tabs won't show. Try an endpoint that returns a list (e.g., <code>/users</code> instead of <code>/users/1</code>).</td></tr>
+<tr><td class="wide">Variable extraction not working</td><td>Check that the Path is correct. For nested fields, use dot notation (e.g., <code>data.token</code>). For array items, use index notation (e.g., <code>users[0].id</code>). The variable is set only after a successful response.</td></tr>
+<tr><td class="wide">App feels slow with many tabs open</td><td>Close tabs you're not actively using. Each tab keeps its own state in memory. You can always reopen saved requests from the sidebar.</td></tr>
+</tbody></table>
+
+<!-- 28 REF -->
+<h2 id="ref">28. Reference</h2>
+<h3>28.1 Data locations at a glance</h3>
+<table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody>
+<tr><td class="wide">Data Store</td><td><code>AppData/Roaming/apinexus/apinexus-data/store.json</code></td></tr>
+<tr><td class="wide">Cloud Credentials</td><td><code>AppData/Roaming/apinexus/apinexus-data/credentials.bin</code> (safeStorage-encrypted)</td></tr>
+<tr><td class="wide">Eval Judge Credentials</td><td><code>AppData/Roaming/apinexus/apinexus-data/eval-judge-config.bin</code> (safeStorage-encrypted)</td></tr>
+</tbody></table>
+
+</main></div></div>
+<footer>APINexus — User Guide · v1.3 · Secure &amp; Isolated API Testing.</footer>
+<script>
+const sections=[...document.querySelectorAll('main h2[id]')];const links=[...document.querySelectorAll('aside ol a')];
+const linkFor=id=>links.find(a=>a.getAttribute('href')==='#'+id);
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('active'));const a=linkFor(e.target.id);if(a)a.classList.add('active')}})},{rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s=>io.observe(s));
+</script>
+</body></html>

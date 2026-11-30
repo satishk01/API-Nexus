@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src *; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';" />
+  <title>APINexus</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-tabs">
+        <button class="stab active" data-stab="collections" title="Your request collections">Collections</button>
+        <button class="stab" data-stab="history" title="Recently sent requests">History</button>
+        <button class="stab" data-stab="cloud" title="Cloud API providers (Azure APIM, AWS API Gateway)">Cloud</button>
+      </div>
+      <div id="collectionsPanel" class="sidebar-panel" style="padding-top:0;">
+        <div class="sidebar-action-bar">
+          <button id="newCollectionBtn" class="sidebar-action-btn primary" title="New Collection"><span class="btn-icon">+</span></button>
+          <button id="importCollectionBtn" class="sidebar-action-btn" title="Import Collection"><span class="btn-icon">↑</span></button>
+          <button id="importOpenApiBtn" class="sidebar-action-btn" title="Import OpenAPI / Swagger"><span class="btn-icon">☁</span></button>
+        </div>
+        <div id="collectionsList"></div>
+      </div>
+      <div id="historyPanel" class="sidebar-panel hidden">
+        <button id="clearHistoryBtn" class="full-btn"><span class="btn-icon">×</span> Clear History</button>
+        <div id="historyList"></div>
+      </div>
+      <div id="cloudPanel" class="sidebar-panel hidden">
+        <div class="cloud-section">
+          <div class="cloud-section-title">Azure API Management</div>
+          <div class="cloud-form" id="azureForm">
+            <select id="azureProfileSelect"><option value="">— Select Profile —</option></select>
+            <input type="text" id="azureProfileName" placeholder="Profile name (e.g. Prod Azure)" />
+            <input type="text" id="azureSubscriptionId" placeholder="Subscription ID" />
+            <input type="text" id="azureTenantId" placeholder="Tenant ID" />
+            <input type="text" id="azureClientId" placeholder="Client ID" />
+            <input type="password" id="azureClientSecret" placeholder="Client Secret" />
+            <button id="saveAzureBtn" class="full-btn">Save / Update Profile</button>
+            <button id="deleteAzureBtn" class="full-btn">Delete Profile</button>
+            <button id="discoverAzureBtn" class="full-btn primary">Discover APIM Services</button>
+          </div>
+          <div id="azureCloudTree" class="cloud-tree"></div>
+        </div>
+        <div class="cloud-section">
+          <div class="cloud-section-title">AWS API Gateway</div>
+          <div class="cloud-form" id="awsForm">
+            <select id="awsProfileSelect"><option value="">— Select Profile —</option></select>
+            <input type="text" id="awsProfileName" placeholder="Profile name (e.g. Prod AWS)" />
+            <label class="dialog-label" style="margin-top:4px;">Credential Type</label>
+            <select id="awsCredentialType">
+              <option value="long-term">Long-term (Access Key + Secret Access Key)</option>
+              <option value="short-term">Short-term (Access Key + Secret Access Key + Session Token)</option>
+            </select>
+            <input type="text" id="awsAccessKeyId" placeholder="Access Key ID" />
+            <input type="password" id="awsSecretAccessKey" placeholder="Secret Access Key" />
+            <input type="password" id="awsSessionToken" placeholder="Session Token (for temporary credentials)" />
+            <input type="text" id="awsRegion" placeholder="Region (e.g. us-east-1)" />
+            <button id="saveAwsBtn" class="full-btn">Save / Update Profile</button>
+            <button id="deleteAwsBtn" class="full-btn">Delete Profile</button>
+            <button id="discoverAwsBtn" class="full-btn primary">Discover REST APIs</button>
+          </div>
+          <div id="awsCloudTree" class="cloud-tree"></div>
+        </div>
+        <div class="cloud-section">
+          <button id="clearAllCredsBtn" class="full-btn">Clear All Credentials</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Draggable divider to resize the sidebar. Persists width to localStorage. -->
+    <div id="sidebarResizer" title="Drag to resize sidebar"></div>
+
+    <!-- Main -->
+    <main id="main">
+      <div class="app-menu-bar">
+        <div class="app-menu-brand" title="APINexus">
+          <img src="../../apinexus-logo.png" alt="APINexus" />
+          <span>APINexus</span>
+        </div>
+        <nav class="app-menu-nav">
+          <div class="app-menu" data-menu="file">
+            <button class="app-menu-title">File</button>
+            <div class="app-menu-dropdown">
+              <button id="menuImportCollection" title="Import an APINexus, Postman, or OpenAPI collection">
+                <span class="menu-icon">↑</span> Import Collection
+              </button>
+              <button id="menuImportCurl" title="Import a request from a pasted cURL command">
+                <span class="menu-icon">⌘</span> Import cURL
+              </button>
+              <button id="menuExportCollection" title="Export a collection to JSON">
+                <span class="menu-icon">↓</span> Export Collection
+              </button>
+              <button id="menuImportYaml" title="Import a collection from YAML">
+                <span class="menu-icon">📥</span> Import Collection from YAML
+              </button>
+              <button id="menuExportYaml" title="Export a collection as diffable YAML">
+                <span class="menu-icon">📄</span> Export Collection as YAML
+              </button>
+            </div>
+          </div>
+          <div class="app-menu" data-menu="tools">
+            <button class="app-menu-title">Tools</button>
+            <div class="app-menu-dropdown">
+              <button id="menuPerformance" title="Run a performance / load test on a collection">
+                <span class="menu-icon">⚡</span> Performance Test
+              </button>
+              <button id="menuOwasp" title="Run an OWASP Top 10 security scan on a collection">
+                <span class="menu-icon">🛡</span> OWASP Scan
+              </button>
+              <button id="menuRegression" title="Run regression tests against saved baselines">
+                <span class="menu-icon">▶</span> Regression Test
+              </button>
+              <button id="menuJmeter" title="Export a collection as an Apache JMeter test plan">
+                <span class="menu-icon">🧪</span> Export JMeter
+              </button>
+              <button id="menuRunner" title="Run a collection repeatedly with data-driven iterations">
+                <span class="menu-icon">🔁</span> Collection Runner
+              </button>
+              <button id="menuMock" title="Start a local mock server from a collection">
+                <span class="menu-icon">🖥</span> Mock Server
+              </button>
+              <button id="menuAgentDocs" title="Generate llms.txt + Markdown docs from an imported OpenAPI collection">
+                <span class="menu-icon">📄</span> Generate Agent Docs (llms.txt)
+              </button>
+              <button id="menuGenSdk" title="Generate a client SDK from an imported OpenAPI collection">
+                <span class="menu-icon">📦</span> Generate SDK
+              </button>
+              <button id="menuGenMcp" title="Generate a local MCP server from a collection">
+                <span class="menu-icon">🔌</span> Generate MCP Server
+              </button>
+            </div>
+          </div>
+          <div class="app-menu" data-menu="mcp">
+            <button class="app-menu-title">MCP</button>
+            <div class="app-menu-dropdown">
+              <button id="menuMcpInspector" title="Launch the official MCP Inspector to interactively debug any MCP server">
+                <span class="menu-icon">🔍</span> MCP Inspector
+              </button>
+              <button id="menuMcpConformance" title="Run automated conformance &amp; security checks against an MCP server">
+                <span class="menu-icon">✅</span> Conformance Test
+              </button>
+              <button id="menuMcpAgentEval" title="Evaluate how well LLM agents use your MCP tools (MCPLab or DeepEval)">
+                <span class="menu-icon">🧪</span> Agent Eval
+              </button>
+              <button id="menuJudgeSettings" title="Configure credentials for the eval judge LLM (Bedrock, OpenAI, Azure, Anthropic, Gemini, Vertex, Ollama)">
+                <span class="menu-icon">🔑</span> Eval Judge Settings
+              </button>
+            </div>
+          </div>
+          <div class="app-menu" data-menu="view">
+            <button class="app-menu-title">View</button>
+            <div class="app-menu-dropdown">
+              <button id="menuToggleTheme" title="Switch between light and dark theme">
+                <span class="menu-icon">◐</span> Toggle Theme
+              </button>
+            </div>
+          </div>
+          <div class="app-menu" data-menu="cloud">
+            <button class="app-menu-title">Cloud</button>
+            <div class="app-menu-dropdown">
+              <button id="menuCloud" title="Open cloud providers panel (Azure APIM, AWS API Gateway)">
+                <span class="menu-icon">☁</span> Cloud Providers
+              </button>
+            </div>
+          </div>
+          <div class="app-menu" data-menu="help">
+            <button class="app-menu-title">Help</button>
+            <div class="app-menu-dropdown">
+              <button id="menuUserGuide" title="Open the APINexus User Guide">
+                <span class="menu-icon">📖</span> User Guide
+              </button>
+              <button id="menuAbout" title="About APINexus">
+                <span class="menu-icon">ⓘ</span> About
+              </button>
+            </div>
+          </div>
+          <button id="menuInterceptToggle" class="menu-action-btn" title="Toggle request interception">Intercept OFF</button>
+          <button id="themeToggle" class="menu-action-btn" title="Toggle light/dark theme"><span id="themeToggleIcon">☀</span> Theme</button>
+        </nav>
+        
+        <div class="env-bar">
+          <select id="envSelect"><option value="">No Environment</option></select>
+          <button id="manageEnvBtn" class="icon-btn" title="Manage environments">⚙</button>
+        </div>
+
+      </div>
+      <div id="tabBar"></div>
+      <div id="workspace"></div>
+    </main>
+  </div>
+
+  <!-- MCP Inspector modal -->
+  <div id="mcpInspectorModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span>MCP Inspector — Interactive Debugger</span><button id="closeMcpInspectorModal">✕</button></div>
+      <div class="modal-body">
+        <div class="cloud-form">
+          <p class="dialog-message" style="margin-bottom:8px;">Launch the official MCP Inspector against any MCP server. The Inspector opens in a separate window where you can explore tools, resources, and prompts, call them interactively, and inspect JSON-RPC traffic.</p>
+          <label class="dialog-label">Inspector Mode</label>
+          <select id="mcpInspectorMode">
+            <option value="web">Web UI (opens in browser)</option>
+            <option value="cli">CLI (output in status below)</option>
+          </select>
+          <label class="dialog-label">Transport</label>
+          <select id="mcpInspectorTransport">
+            <option value="stdio">stdio (local command)</option>
+            <option value="http">Streamable HTTP (URL)</option>
+            <option value="sse">SSE (legacy URL)</option>
+          </select>
+          <div id="mcpInspectorStdioRow">
+            <label class="dialog-label">Server Command</label>
+            <input type="text" id="mcpInspectorCommand" placeholder="e.g. node server.mjs  (or npx -y @modelcontextprotocol/server-everything)" />
+          </div>
+          <div id="mcpInspectorHttpRow" style="display:none;">
+            <label class="dialog-label">Server URL</label>
+            <input type="text" id="mcpInspectorUrl" placeholder="e.g. https://mcp.example.com/mcp" />
+            <label class="dialog-label">Headers (JSON, optional — e.g. auth)</label>
+            <input type="text" id="mcpInspectorHeaders" placeholder='{"Authorization": "Bearer token"}' />
+          </div>
+          <div id="mcpInspectorPortRow">
+            <label class="dialog-label">Inspector Port (web UI)</label>
+            <input type="number" id="mcpInspectorPort" value="6274" min="1024" max="65535" />
+          </div>
+          <div id="mcpInspectorMethodRow" style="display:none;">
+            <label class="dialog-label">CLI Method (e.g. tools/list, resources/list, prompts/list, tools/call)</label>
+            <input type="text" id="mcpInspectorMethod" placeholder="tools/list" />
+          </div>
+          <div id="mcpInspectorStatus" class="dialog-message" style="margin:8px 0;"></div>
+          <div style="display:flex; gap:8px;">
+            <button id="mcpInspectorLaunchBtn" class="full-btn primary">Launch Inspector</button>
+            <button id="mcpInspectorKillBtn" class="full-btn">Stop Inspector</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MCP Conformance Test modal -->
+  <div id="mcpConformanceModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span>MCP Conformance Test — Protocol &amp; Security Checks</span><button id="closeMcpConformanceModal">✕</button></div>
+      <div class="modal-body">
+        <div class="cloud-form">
+          <p class="dialog-message" style="margin-bottom:8px;">Runs automated conformance checks (C000–C040) and a security/quality audit (A001–A010) against your MCP server using <b>mcp-testbench</b>. No LLM required — pure protocol validation.</p>
+          <label class="dialog-label">Transport</label>
+          <select id="mcpConfTransport">
+            <option value="stdio">stdio (local command)</option>
+            <option value="http">Streamable HTTP (URL)</option>
+            <option value="sse">SSE (legacy URL)</option>
+          </select>
+          <div id="mcpConfStdioRow">
+            <label class="dialog-label">Server Command</label>
+            <input type="text" id="mcpConfCommand" placeholder="e.g. node server.mjs" />
+          </div>
+          <div id="mcpConfHttpRow" style="display:none;">
+            <label class="dialog-label">Server URL</label>
+            <input type="text" id="mcpConfUrl" placeholder="e.g. https://mcp.example.com/mcp" />
+            <label class="dialog-label">Headers (JSON, optional — e.g. auth)</label>
+            <input type="text" id="mcpConfHeaders" placeholder='{"Authorization": "Bearer token"}' />
+          </div>
+          <label class="dialog-label" style="margin-top:8px;">Checks to run</label>
+          <div style="display:flex; gap:16px; margin-bottom:4px;">
+            <label class="dialog-label"><input type="checkbox" id="mcpConfRunConformance" checked /> Conformance (C000–C040)</label>
+            <label class="dialog-label"><input type="checkbox" id="mcpConfRunAudit" checked /> Security Audit (A001–A010)</label>
+          </div>
+          <div id="mcpConfStatus" class="dialog-message" style="margin:8px 0;"></div>
+          <button id="mcpConfRunBtn" class="full-btn primary">Run Checks</button>
+          <div id="mcpConfResults" style="margin-top:12px; max-height:400px; overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MCP Agent Eval modal -->
+  <div id="mcpAgentEvalModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span>MCP Eval — Test Any MCP Server (local or remote)</span><button id="closeMcpAgentEvalModal">✕</button></div>
+      <div class="modal-body">
+        <div class="cloud-form">
+          <p class="dialog-message" style="margin-bottom:8px;">Evaluate how well an LLM agent uses an MCP server's tools. Works with <b>any</b> MCP server — a local stdio command or a remote Streamable-HTTP / SSE endpoint. Runs fully locally; no Confident AI key needed.</p>
+          <label class="dialog-label">Evaluation Backend</label>
+          <select id="mcpEvalBackend">
+            <option value="deepeval">DeepEval — LLM-as-judge (Bedrock judge from your settings)</option>
+            <option value="mcplab">MCPLab — scenario runner (OpenAI / Anthropic / Azure OpenAI, HTTP servers only)</option>
+          </select>
+
+          <!-- Step 1: target MCP server -->
+          <label class="dialog-label" style="margin-top:8px;">Step 1 — Target MCP Server</label>
+          <select id="mcpEvalTransport">
+            <option value="stdio">stdio (local command)</option>
+            <option value="http">Streamable HTTP (URL)</option>
+            <option value="sse">SSE (legacy URL)</option>
+          </select>
+          <div id="mcpEvalStdioRow">
+            <label class="dialog-label">Server Command</label>
+            <input type="text" id="mcpEvalServerCommand" placeholder="e.g. node demo/sample-server.mjs  or  npx -y @modelcontextprotocol/server-everything" />
+          </div>
+          <div id="mcpEvalHttpRow" style="display:none;">
+            <label class="dialog-label">Server URL</label>
+            <input type="text" id="mcpEvalServerUrl" placeholder="e.g. https://mcp.example.com/mcp" />
+            <label class="dialog-label">Headers (JSON, optional — e.g. auth)</label>
+            <input type="text" id="mcpEvalServerHeaders" placeholder='{"Authorization": "Bearer token"}' />
+          </div>
+
+          <!-- DeepEval panel (default) -->
+          <div id="mcpEvalDeepEvalPanel">
+            <label class="dialog-label" style="margin-top:8px;">Step 2 — Test source</label>
+            <select id="mcpEvalSource">
+              <option value="live">Run agent live — the judge LLM drives the MCP tools for each prompt</option>
+              <option value="cases">Evaluate provided test cases / traces (no live agent run)</option>
+            </select>
+            <div id="mcpEvalTestCasesPanel" style="display:none;">
+              <label class="dialog-label" style="margin-top:8px;">Test Cases (JSON array)</label>
+              <p class="muted2" style="font-size:11px;">Each: { input, actualOutput?, mcpToolCalls?:[{name,args,result}], toolsCalled?:[{name,args}], expectedTools?:[{name}], expectedOutput? }. Leave actualOutput empty to run the agent live for that case.</p>
+              <textarea id="mcpEvalTestCases" rows="6" style="width:100%; font-family:monospace; font-size:12px;" placeholder='[{ "input": "Get the weather for Seattle", "expectedTools": [{"name":"get_weather"}] }]'></textarea>
+            </div>
+            <div id="mcpEvalPromptsPanel">
+              <label class="dialog-label" style="margin-top:8px;">Prompts (one per line, or JSON array of {input, expectedTools?, expectedOutput?})</label>
+              <textarea id="mcpEvalPrompts" rows="4" style="width:100%; font-family:monospace; font-size:12px;" placeholder="What is the weather in Seattle?
+Add 17 and 25
+Search the docs for rate limits"></textarea>
+            </div>
+            <label class="dialog-label" style="margin-top:8px;">Step 3 — Metrics</label>
+            <div style="display:flex; gap:12px; margin-bottom:4px; flex-wrap:wrap;">
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="mcpUse" checked /> MCP Use</label>
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="mcpTaskCompletion" checked /> MCP Task Completion</label>
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="multiTurnMcpUse" /> Multi-Turn MCP Use</label>
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="toolCorrectness" checked /> Tool Correctness</label>
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="argumentCorrectness" /> Argument Correctness</label>
+              <label class="dialog-label"><input type="checkbox" class="mcp-eval-metric" value="taskCompletion" /> Task Completion</label>
+            </div>
+            <label class="dialog-label">Judge model (optional override — credentials come from MCP menu → Eval Judge Settings)</label>
+            <input type="text" id="mcpEvalJudgeModel" placeholder="amazon.nova-lite-v1:0" />
+            <label class="dialog-label">Pass threshold (0–1)</label>
+            <input type="number" id="mcpEvalThreshold" value="0.5" step="0.1" min="0" max="1" />
+          </div>
+
+          <!-- MCPLab panel -->
+          <div id="mcpEvalMCPLabPanel" style="display:none;">
+            <p class="muted2" style="font-size:11px; margin:4px 0;">MCPLab runs an LLM agent against your MCP server and scores tool usage. <b>Note:</b> MCPLab only supports remote Streamable-HTTP servers — select the HTTP transport above and enter a URL. Agents: OpenAI, Anthropic, or Azure OpenAI (Bedrock is not supported by MCPLab).</p>
+            <label class="dialog-label">LLM Provider (the agent under test)</label>
+            <select id="mcpEvalProvider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="azure_openai">Azure OpenAI</option>
+            </select>
+            <label class="dialog-label">API Key</label>
+            <input type="password" id="mcpEvalApiKey" placeholder="sk-... / sk-ant-... / Azure key" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="mcpEvalModel" placeholder="e.g. gpt-4o-mini, claude-sonnet-4-6, or Azure deployment" />
+            <div id="mcpEvalAzureRow" style="display:none;">
+              <label class="dialog-label">Azure Endpoint</label>
+              <input type="text" id="mcpEvalAzureEndpoint" placeholder="https://your-resource.openai.azure.com" />
+            </div>
+            <label class="dialog-label">Full eval.yaml path (optional — overrides generated config)</label>
+            <input type="text" id="mcpEvalScenarios" placeholder="e.g. C:\path\to\eval.yaml" />
+            <label class="dialog-label">Scenario prompts (one per line — used to generate eval.yaml when no path is given)</label>
+            <textarea id="mcpEvalScenarioPrompts" rows="4" style="width:100%; font-family:monospace; font-size:12px;" placeholder="Use the tools to find the weather in Seattle"></textarea>
+          </div>
+
+          <div id="mcpEvalStatus" class="dialog-message" style="margin:8px 0;"></div>
+          <button id="mcpEvalRunBtn" class="full-btn primary">Run Evaluation</button>
+          <div id="mcpEvalResults" style="margin-top:12px; max-height:400px; overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eval Judge Settings modal — provider credentials entered in the UI,
+       stored encrypted; no env vars needed. One provider block saved at a
+       time; switching provider preserves already-saved creds for others. -->
+  <div id="judgeSettingsModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span>Eval Judge Settings — LLM Provider Credentials</span><button id="closeJudgeSettingsModal">✕</button></div>
+      <div class="modal-body">
+        <div class="cloud-form">
+          <label class="dialog-label">Judge Provider</label>
+          <select id="jsProvider">
+            <option value="bedrock">AWS Bedrock (default — Nova Lite)</option>
+            <option value="openai">OpenAI</option>
+            <option value="azure">Azure OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="vertex">Google Vertex AI</option>
+            <option value="ollama">Ollama (local)</option>
+            <option value="local">OpenAI-compatible endpoint</option>
+          </select>
+          <span class="muted2" style="font-size:11px;" id="jsConfiguredHint"></span>
+
+          <!-- Bedrock -->
+          <div class="js-prov" id="js-prov-bedrock">
+            <label class="dialog-label" style="margin-top:8px;">Credential Type</label>
+            <select id="js-bedrock-authType">
+              <option value="chain">Default AWS credential chain (env / IAM role)</option>
+              <option value="api-key">Bedrock API Key (Bearer token)</option>
+              <option value="long-term">Long-term (Access Key + Secret)</option>
+              <option value="short-term">Short-term (+ Session Token)</option>
+            </select>
+            <label class="dialog-label">Region</label>
+            <input type="text" id="js-bedrock-region" placeholder="us-east-1" />
+            <div id="js-bedrock-static">
+              <label class="dialog-label">Access Key ID</label>
+              <input type="text" id="js-bedrock-accessKey" placeholder="AKIA..." autocomplete="off" />
+              <label class="dialog-label">Secret Access Key</label>
+              <input type="password" id="js-bedrock-secretKey" autocomplete="new-password" />
+              <label class="dialog-label" id="js-bedrock-sessionLabel">Session Token</label>
+              <input type="password" id="js-bedrock-sessionToken" autocomplete="new-password" />
+            </div>
+            <div id="js-bedrock-apikey" style="display:none;">
+              <label class="dialog-label">Bedrock API Key</label>
+              <input type="password" id="js-bedrock-apiKey" placeholder="Bearer token (AWS_BEARER_TOKEN_BEDROCK)" autocomplete="new-password" />
+            </div>
+            <label class="dialog-label">Judge Model ID</label>
+            <input type="text" id="js-bedrock-model" placeholder="amazon.nova-lite-v1:0" />
+          </div>
+
+          <!-- OpenAI -->
+          <div class="js-prov" id="js-prov-openai" style="display:none;">
+            <label class="dialog-label">API Key</label>
+            <input type="password" id="js-openai-apiKey" placeholder="sk-..." autocomplete="new-password" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-openai-model" placeholder="gpt-4o-mini" />
+            <label class="dialog-label">Base URL (optional)</label>
+            <input type="text" id="js-openai-baseURL" placeholder="https://api.openai.com/v1" />
+          </div>
+
+          <!-- Azure OpenAI -->
+          <div class="js-prov" id="js-prov-azure" style="display:none;">
+            <label class="dialog-label">Azure Endpoint</label>
+            <input type="text" id="js-azure-endpoint" placeholder="https://your-resource.openai.azure.com" />
+            <label class="dialog-label">Deployment Name</label>
+            <input type="text" id="js-azure-deployment" placeholder="my-gpt4o-deployment" />
+            <label class="dialog-label">API Version (optional)</label>
+            <input type="text" id="js-azure-apiVersion" placeholder="2024-10-21" />
+            <label class="dialog-label">API Key</label>
+            <input type="password" id="js-azure-apiKey" autocomplete="new-password" />
+            <label class="dialog-label">Model (optional)</label>
+            <input type="text" id="js-azure-model" placeholder="defaults to deployment" />
+          </div>
+
+          <!-- Anthropic -->
+          <div class="js-prov" id="js-prov-anthropic" style="display:none;">
+            <label class="dialog-label">API Key</label>
+            <input type="password" id="js-anthropic-apiKey" placeholder="sk-ant-..." autocomplete="new-password" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-anthropic-model" placeholder="claude-sonnet-4-6" />
+          </div>
+
+          <!-- Gemini -->
+          <div class="js-prov" id="js-prov-gemini" style="display:none;">
+            <label class="dialog-label">API Key</label>
+            <input type="password" id="js-gemini-apiKey" placeholder="AIza..." autocomplete="new-password" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-gemini-model" placeholder="gemini-2.0-flash" />
+          </div>
+
+          <!-- Vertex AI -->
+          <div class="js-prov" id="js-prov-vertex" style="display:none;">
+            <label class="dialog-label">GCP Project</label>
+            <input type="text" id="js-vertex-project" placeholder="my-gcp-project" />
+            <label class="dialog-label">Location</label>
+            <input type="text" id="js-vertex-location" placeholder="us-central1" />
+            <label class="dialog-label">API Key (optional — uses ADC if empty)</label>
+            <input type="password" id="js-vertex-apiKey" autocomplete="new-password" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-vertex-model" placeholder="gemini-2.0-flash" />
+          </div>
+
+          <!-- Ollama -->
+          <div class="js-prov" id="js-prov-ollama" style="display:none;">
+            <label class="dialog-label">Base URL</label>
+            <input type="text" id="js-ollama-baseURL" placeholder="http://localhost:11434" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-ollama-model" placeholder="llama3.1" />
+          </div>
+
+          <!-- OpenAI-compatible local -->
+          <div class="js-prov" id="js-prov-local" style="display:none;">
+            <label class="dialog-label">Base URL</label>
+            <input type="text" id="js-local-baseURL" placeholder="http://localhost:8000/v1" />
+            <label class="dialog-label">API Key (optional)</label>
+            <input type="password" id="js-local-apiKey" autocomplete="new-password" />
+            <label class="dialog-label">Model</label>
+            <input type="text" id="js-local-model" placeholder="mistral" />
+          </div>
+
+          <div id="jsStatus" class="dialog-message" style="margin:8px 0;"></div>
+          <div style="display:flex; gap:8px;">
+            <button id="jsSaveBtn" class="full-btn primary">Save</button>
+            <button id="jsTestBtn" class="full-btn">Test Connection</button>
+          </div>
+          <span class="muted2" style="font-size:11px; margin-top:6px; display:block;">Credentials are encrypted with Electron safeStorage and stored in the app's data folder. Test Connection makes one tiny generation call to the selected provider.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About modal -->
+  <div id="aboutModal" class="modal hidden">
+    <div class="modal-box modal-box-about">
+      <div class="modal-head"><span>About APINexus</span><button id="closeAboutModal">✕</button></div>
+      <div class="modal-body about-body">
+        <div class="about-logo">
+          <img src="../../apinexus-logo.png" alt="APINexus" />
+        </div>
+        <h2 class="about-title">APINexus</h2>
+        <p class="about-version">Version 1.3.0</p>
+        <p class="about-desc">A professional API testing client for collections, performance, security, and regression testing.</p>
+        <p class="about-copyright">© 2026 APINexus. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Environment modal -->
+  <div id="envModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span>Environments</span><button id="closeEnvModal">✕</button></div>
+      <div class="modal-body">
+        <div id="envEditorList"></div>
+        <button id="addEnvBtn" class="full-btn">+ New Environment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance test modal -->
+  <div id="perfModal" class="modal hidden">
+    <div class="modal-box modal-box-perf">
+      <div class="modal-head"><span id="perfTitle">Performance Test</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="perfStopBtn" class="save-btn" style="display:none;padding:6px 14px">■ Stop</button>
+          <button id="perfRunAgainBtn" class="save-btn" style="display:none;padding:6px 14px">↻ Run Again</button>
+          <button id="perfPdfBtn" class="send-btn" style="display:none;padding:6px 14px">⬇ Download PDF Report</button>
+          <button id="closePerfModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- config -->
+        <div id="perfConfig" class="perf-config-wrap">
+          <div class="perf-setup-title">Set up your performance test</div>
+          <div class="perf-config">
+            <div class="perf-field"><label>Load Profile</label>
+              <select id="perfProfile">
+                <option value="fixed">Fixed</option>
+                <option value="rampup">Ramp Up</option>
+                <option value="spike">Spike</option>
+                <option value="peak">Peak</option>
+              </select>
+            </div>
+            <div class="perf-field"><label>Virtual Users</label><input id="perfVus" type="number" min="1" max="500" value="10"></div>
+            <div class="perf-field"><label>Test Duration</label>
+              <div class="perf-duration-row">
+                <input id="perfDuration" type="number" min="1" max="600" value="2">
+                <span class="perf-unit">mins</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- live load preview -->
+          <div class="perf-preview">
+            <div id="perfPreviewChart" class="perf-preview-chart"></div>
+            <div id="perfPreviewDesc" class="perf-preview-desc"></div>
+            <div id="perfProfileField" class="perf-field perf-profile-field" style="display:none">
+              <label id="perfProfileFieldLabel">Base load</label>
+              <input id="perfBaseLoad" type="number" min="1" value="2">
+            </div>
+          </div>
+
+          <!-- data file -->
+          <div class="perf-field">
+            <label>Data File <span class="muted2">(optional — CSV or JSON, one row of variables per virtual user)</span></label>
+            <div class="perf-datafile-row">
+              <button id="perfDataFileBtn" class="save-btn">Select file</button>
+              <span id="perfDataFileInfo" class="muted2"></span>
+              <select id="perfDataMapping" style="display:none">
+                <option value="ordered">Ordered (VU n → row n)</option>
+                <option value="randomized">Randomized (random row per VU)</option>
+              </select>
+            </div>
+            <input id="perfDataFileInput" type="file" accept=".csv,.json" style="display:none">
+          </div>
+
+          <!-- pass threshold -->
+          <div class="perf-field perf-threshold">
+            <label>Pass test if</label>
+            <div class="perf-threshold-row">
+              <select id="perfMetric">
+                <option value="avg">Avg response time</option>
+                <option value="p90">p90</option>
+                <option value="p95">p95</option>
+                <option value="p99">p99</option>
+                <option value="errorRate">Error %</option>
+                <option value="rps">Requests/sec</option>
+              </select>
+              <select id="perfCondition">
+                <option value="lt">is below</option>
+                <option value="gt">is above</option>
+              </select>
+              <input id="perfThreshold" type="number" value="500" style="width:90px">
+              <span class="perf-unit" id="perfThresholdUnit">ms</span>
+            </div>
+          </div>
+
+          <div class="perf-seq">
+            <div class="perf-section-title">Run Sequence <span class="muted2">— drag to reorder, uncheck to skip. Each virtual user runs these in order, looping.</span></div>
+            <div id="perfSeqList" class="perf-seq-list"></div>
+          </div>
+          <button id="perfRunBtn" class="send-btn perf-run-btn">▶ Run Performance Test</button>
+        </div>
+
+        <!-- live results -->
+        <div id="perfResults" class="perf-results hidden">
+          <!-- summary header bar -->
+          <div class="perf-headbar" id="perfHeadbar"></div>
+          <div class="perf-verdict" id="perfVerdict"></div>
+
+          <!-- result tabs -->
+          <div class="perf-tabs">
+            <button class="perf-tab active" data-ptab="summary">Summary</button>
+            <button class="perf-tab" data-ptab="errors">Errors <span id="perfErrTabCount"></span></button>
+          </div>
+
+          <!-- SUMMARY TAB -->
+          <div id="perfTabSummary" class="perf-tab-content active">
+            <div class="perf-metric-strip" id="perfCards"></div>
+
+            <div class="perf-graph-section">
+              <div class="perf-graph-toolbar">
+                <div class="perf-graph-controls">
+                  <select id="perfReqFilter" class="perf-dd"><option value="__all__">Filter by requests</option></select>
+                  <select id="perfRtMetric" class="perf-dd">
+                    <option value="avg">Avg. response</option>
+                    <option value="min">Min response</option>
+                    <option value="max">Max response</option>
+                    <option value="p99">99th percentile</option>
+                    <option value="p95">95th percentile</option>
+                    <option value="p90">90th percentile</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="perf-bigchart-box">
+                <div id="perfBigChart" class="perf-bigchart"></div>
+                <div id="perfLegend" class="perf-legend"></div>
+              </div>
+            </div>
+
+            <div class="perf-table-wrap">
+              <div class="perf-section-title">Performance details for total duration</div>
+              <div id="perfTable"></div>
+            </div>
+          </div>
+
+          <!-- ERRORS TAB -->
+          <div id="perfTabErrors" class="perf-tab-content">
+            <div id="perfErrorsContent" class="perf-errors"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Regression suite (Run All) modal -->
+  <div id="suiteModal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head"><span id="suiteTitle">Regression Tests</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="suitePdfBtn" class="send-btn" style="display:none;padding:6px 14px">⬇ Download PDF Report</button>
+          <button id="closeSuiteModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="suite-progress-track"><div id="suiteProgress" class="suite-progress-fill"></div></div>
+        <div id="suiteSummary" class="suite-summary"></div>
+        <div id="suiteList" class="suite-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mock Server modal (Tier 2 #8) - REPLACED BY SEPARATE WINDOW (mock-server.html) -->
+  <!--
+  <div id="mockModal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head"><span id="mockTitle">Mock Server</span>
+        <button id="closeMockModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mock-controls">
+          <div class="mock-field"><label>Port</label><input id="mockPort" type="number" value="3456" min="1024" max="65535"></div>
+          <div class="mock-status-badge" id="mockStatusBadge">● Stopped</div>
+          <div class="mock-url" id="mockUrl"></div>
+          <div class="mock-btns">
+            <button id="mockStartBtn" class="btn-primary">▶ Start Server</button>
+            <button id="mockStopBtn" class="btn-ghost" style="display:none">■ Stop Server</button>
+          </div>
+        </div>
+        <div class="mock-routes-head">
+          <span>Mock Routes — each saved request becomes an endpoint returning its example response</span>
+        </div>
+        <div id="mockRoutesList" class="mock-routes-list"></div>
+        <div class="mock-log-head">Live Request Log</div>
+        <div id="mockLog" class="mock-log"><div class="muted2">Start the server and send requests to it to see hits here.</div></div>
+      </div>
+    </div>
+  </div>
+  -->
+
+  <!-- Collection Runner (iterations + data files) modal (Tier 2 #9) -->
+  <div id="runnerModal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head"><span id="runnerTitle">Collection Runner</span>
+        <button id="closeRunnerModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="runner-config">
+          <div class="runner-field">
+            <label>Iterations</label>
+            <input id="runnerIterations" type="number" value="1" min="1" max="10000">
+          </div>
+          <div class="runner-field">
+            <label>Delay between requests (ms)</label>
+            <input id="runnerDelay" type="number" value="0" min="0" max="60000">
+          </div>
+          <div class="runner-field runner-datafile">
+            <label>Data File (CSV or JSON) — optional</label>
+            <div class="runner-datafile-row">
+              <button id="runnerPickData" class="btn-ghost">📄 Choose Data File</button>
+              <span id="runnerDataInfo" class="muted2">No data file. Iterations use environment variables only.</span>
+            </div>
+            <input id="runnerDataInput" type="file" accept=".csv,.json" style="display:none">
+          </div>
+        </div>
+        <div class="runner-btns">
+          <button id="runnerStartBtn" class="btn-primary">▶ Run Collection</button>
+          <button id="runnerStopBtn" class="btn-ghost" style="display:none">■ Stop</button>
+          <button id="runnerPdfBtn" class="btn-ghost" style="display:none">⬇ Download PDF Report</button>
+        </div>
+        <div class="runner-progress-wrap"><div id="runnerProgress" class="runner-progress"></div></div>
+        <div id="runnerSummary" class="runner-summary"></div>
+        <div id="runnerResults" class="runner-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic dialog modal (prompt/confirm/select) -->
+  <div id="dialogModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><span id="dialogTitle">Dialog</span><button id="dialogClose">✕</button></div>
+      <div class="modal-body">
+        <div id="dialogContent"></div>
+        <div class="dialog-actions">
+          <button id="dialogCancel" class="save-btn">Cancel</button>
+          <button id="dialogOk" class="send-btn">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWASP Top 10 Security Scanner Modal -->
+  <div id="owaspModal" class="modal hidden">
+    <div class="modal-box modal-box-owasp">
+      <div class="modal-head">
+        <span id="owaspTitle">OWASP Top 10 Security Scan</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="owaspStopBtn" class="save-btn" style="display:none;padding:6px 14px;color:var(--red)">■ Stop</button>
+          <button id="owaspPdfBtn" class="send-btn" style="display:none;padding:6px 14px">⬇ Download PDF Report</button>
+          <button id="closeOwaspModal">✕</button>
+        </div>
+      </div>
+
+      <!-- Progress bar (shown during scan) -->
+      <div id="owaspProgressWrap" class="owasp-progress-wrap hidden">
+        <div class="owasp-progress-track"><div id="owaspProgressFill" class="owasp-progress-fill"></div></div>
+        <div class="owasp-progress-row">
+          <span id="owaspProgressLabel" class="muted2"></span>
+          <span id="owaspCurrentTest" class="owasp-current-test"></span>
+        </div>
+      </div>
+
+      <div class="modal-body owasp-modal-body">
+        <!-- Config panel -->
+        <div id="owaspConfig">
+          <div class="owasp-config-grid">
+            <!-- Endpoint selection -->
+            <div class="owasp-config-section">
+              <div class="owasp-section-head">
+                <span class="owasp-section-title">Endpoints to Scan</span>
+                <span class="owasp-sel-links">
+                  <button id="owaspSelectAllEp" class="owasp-link-btn">All</button>
+                  <button id="owaspSelectNoneEp" class="owasp-link-btn">None</button>
+                </span>
+              </div>
+              <div id="owaspSeqList" class="owasp-seq-list"></div>
+            </div>
+            <!-- Category selection -->
+            <div class="owasp-config-section">
+              <div class="owasp-section-head">
+                <span class="owasp-section-title">OWASP Categories</span>
+                <span class="owasp-sel-links">
+                  <button id="owaspSelectAllCat" class="owasp-link-btn">All</button>
+                  <button id="owaspSelectNoneCat" class="owasp-link-btn">None</button>
+                </span>
+              </div>
+              <div id="owaspCatList" class="owasp-cat-list"></div>
+            </div>
+          </div>
+          <div class="owasp-warning-box">
+            ⚠ <strong>Authorisation required.</strong> Only run this scan against APIs you own or have written permission to test. Automated security testing against systems you do not own may be illegal.
+          </div>
+          <button id="owaspRunBtn" class="send-btn owasp-run-btn">🛡 Run OWASP Top 10 Scan</button>
+        </div>
+
+        <!-- Results panel -->
+        <div id="owaspResults" class="owasp-results hidden">
+          <div id="owaspResultsBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OpenAPI / Swagger Export Modal -->
+  <div id="openapiModal" class="modal hidden">
+    <div class="modal-box modal-box-owasp">
+      <div class="modal-head">
+        <span id="openapiTitle">Export OpenAPI Spec</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="oaPreviewBtn" class="save-btn" style="padding:6px 14px">👁 Preview</button>
+          <button id="closeOpenapiModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body owasp-modal-body">
+        <div class="owasp-config-grid">
+          <!-- Endpoint selection -->
+          <div class="owasp-config-section">
+            <div class="owasp-section-head">
+              <span class="owasp-section-title">Endpoints to Include</span>
+              <span class="owasp-sel-links">
+                <button id="oaSelectAllEp" class="owasp-link-btn">All</button>
+                <button id="oaSelectNoneEp" class="owasp-link-btn">None</button>
+              </span>
+            </div>
+            <div id="openapiSeqList" class="owasp-seq-list"></div>
+          </div>
+          <!-- Spec options -->
+          <div class="owasp-config-section">
+            <div class="owasp-section-head"><span class="owasp-section-title">Spec Options</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px">
+              <label style="font-size:12px">Title<br><input id="oaSpecTitle" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)"></label>
+              <label style="font-size:12px">Version<br><input id="oaSpecVersion" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)"></label>
+              <label style="font-size:12px">Contact name<br><input id="oaContactName" placeholder="API Team" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)"></label>
+              <label style="font-size:12px">Contact email<br><input id="oaContactEmail" placeholder="api@company.com" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)"></label>
+              <label style="font-size:12px">License<br><input id="oaLicense" placeholder="MIT / Proprietary" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)"></label>
+              <label style="font-size:12px">Spec version<br>
+                <select id="oaSpecVer" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)">
+                  <option value="openapi31" selected>OpenAPI 3.1.0 (latest)</option>
+                  <option value="openapi3">OpenAPI 3.0.3</option>
+                  <option value="swagger2">Swagger 2.0</option>
+                </select>
+              </label>
+              <label style="font-size:12px">File format<br>
+                <select id="oaFormat" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0)">
+                  <option value="yaml" selected>YAML (.yaml)</option>
+                  <option value="json">JSON (.json)</option>
+                </select>
+              </label>
+            </div>
+            <div style="padding:0 10px 10px">
+              <label style="font-size:12px;display:block;margin-bottom:6px">Description</label>
+              <textarea id="oaSpecDesc" rows="2" style="width:100%;padding:6px;border-radius:4px;border:1px solid var(--border,#444);background:var(--bg,#1e1e2e);color:var(--text,#e2e8f0);font-size:12px;resize:vertical"></textarea>
+            </div>
+            <div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:6px">
+              <label style="font-size:12px"><input type="checkbox" id="oaIncExamples" checked> Include request/response examples</label>
+              <label style="font-size:12px"><input type="checkbox" id="oaIncErrors" checked> Include common error responses (400/401/403/404/429/500)</label>
+            </div>
+          </div>
+        </div>
+        <div id="oaPreview" class="hidden" style="margin:0 14px 10px"><div class="owasp-section-title" style="margin-bottom:6px">Spec Preview</div><div id="oaPreviewBody"></div></div>
+        <div class="owasp-warning-box">
+          📄 The generated spec is a valid <strong>OpenAPI 3.1.0</strong>, <strong>OpenAPI 3.0.3</strong>, or <strong>Swagger 2.0</strong> document — structurally validated before export and importable into Swagger UI, Postman, Insomnia, ZAP, Burp Suite, and other tools. Path params, query params, request/response schemas, and auth schemes are inferred from your saved requests.
+        </div>
+        <button id="oaExportBtn" class="send-btn owasp-run-btn">📄 Export OpenAPI Spec</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interceptor modal -->
+  <div id="interceptorModal" class="modal hidden">
+    <div class="modal-box modal-box-interceptor">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="interceptorModalTitle">🔴 Request Intercepted</span>
+          <span class="intercept-phase-badge" id="interceptPhaseBadge">REQUEST</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="interceptForwardBtn" class="send-btn" style="padding:6px 16px;">▶ Forward</button>
+          <button id="interceptDropBtn" class="save-btn" style="padding:6px 14px;color:var(--red);">✕ Drop</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:14px;">
+        <div class="intercept-info-bar" id="interceptInfoBar"></div>
+
+        <!-- Request editor tabs -->
+        <div class="intercept-tabs" id="interceptEditorTabs">
+          <button class="intercept-tab active" data-itab="raw">Raw Edit</button>
+          <button class="intercept-tab" data-itab="headers">Headers</button>
+          <button class="intercept-tab" data-itab="body">Body</button>
+        </div>
+
+        <!-- Raw edit pane -->
+        <div class="intercept-pane" id="interceptPaneRaw">
+          <div class="intercept-pane-label">Edit the raw request/response below. Changes apply when you click Forward.</div>
+          <textarea id="interceptRawEditor" class="intercept-editor" spellcheck="false"></textarea>
+        </div>
+        <!-- Headers pane -->
+        <div class="intercept-pane hidden" id="interceptPaneHeaders">
+          <div class="intercept-pane-label">Edit headers (one <code>Key: Value</code> per line)</div>
+          <textarea id="interceptHeadersEditor" class="intercept-editor intercept-editor-sm" spellcheck="false"></textarea>
+        </div>
+        <!-- Body pane -->
+        <div class="intercept-pane hidden" id="interceptPaneBody">
+          <div class="intercept-pane-label">Edit request/response body</div>
+          <textarea id="interceptBodyEditor" class="intercept-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="intercept-hint">
+          <span>💡 Tip: Edit any field above and click <strong>Forward</strong> to send the modified request. Click <strong>Drop</strong> to abort.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code generation modal -->
+  <div id="codeModal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-head"><span>Generate Code</span><button id="closeCodeModal">✕</button></div>
+      <div class="modal-body">
+        <div class="code-toolbar">
+          <div id="codeLangBar" class="resp-tabs"></div>
+          <button id="copyCodeBtn" class="save-btn">Copy</button>
+        </div>
+        <div id="codeVariantBar" class="chip-bar"></div>
+        <pre id="codeOutput" class="code-output"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+  <script src="codegen.js"></script>
+  <script src="owasp-scanner.js"></script>
+  <script src="openapi-export.js"></script>
+  <script src="jmeter-export.js"></script>
+  <script src="ai-features.js"></script>
+  <script src="mcp-testing.js"></script>
+</body>
+</html>

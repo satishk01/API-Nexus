@@ -1,0 +1,118 @@
+==================================================================
+  HOW TO BUILD APINexus AS A WINDOWS .EXE (for sharing with others)
+==================================================================
+
+This produces TWO things you can hand to teammates who don't want to
+run "npm start":
+
+  1. APINexus-Setup-1.3.0.exe     <- an installer (double-click to install,
+                                     adds Start Menu + Desktop shortcuts,
+                                     shows up in Add/Remove Programs)
+
+  2. APINexus-Portable-1.3.0.exe  <- a single portable .exe, no install
+                                     needed. Just double-click to run.
+                                     Great for copying onto a USB stick or
+                                     sharing on a network drive.
+
+Your teammates do NOT need Node.js or npm installed to use either of these.
+Everything (including the runtime) is bundled inside.
+
+
+------------------------------------------------------------------
+ONE-TIME SETUP ON THE BUILD MACHINE (your Windows laptop)
+------------------------------------------------------------------
+You only need Node.js on the machine that BUILDS the exe, not on the
+machines that RUN it.
+
+1. Install Node.js LTS (v18+) from https://nodejs.org if you don't have it.
+   Verify in a new Command Prompt / PowerShell:
+       node --version
+       npm --version
+
+
+------------------------------------------------------------------
+BUILD STEPS
+------------------------------------------------------------------
+1. Unzip this project somewhere, e.g.  C:\Users\<you>\apinexus
+
+2. Open PowerShell or Command Prompt in that folder:
+       cd C:\Users\<you>\apinexus
+
+3. Install dependencies (one time; downloads Electron + builder, ~250MB):
+       npm install
+
+4. Build the Windows installer + portable exe:
+       npm run dist:win
+
+   (Or just double-click  build-exe.bat  which runs the same thing.)
+
+5. When it finishes, your distributables are in the  release  folder:
+       release\APINexus-Setup-1.3.0.exe       (installer)
+       release\APINexus-Portable-1.3.0.exe    (portable, no install)
+
+   Share either file. That's it.
+
+
+------------------------------------------------------------------
+OTHER BUILD OPTIONS
+------------------------------------------------------------------
+   npm run dist:portable   ->  only the single portable .exe
+   npm run pack            ->  unpacked app folder (for testing, no installer)
+   npm run dist            ->  build for the current OS using defaults
+
+To build for Mac or Linux, run the matching command ON that OS:
+   (mac)    npm run dist        -> release\APINexus-1.3.0.dmg
+   (linux)  npm run dist        -> release\APINexus-1.3.0.AppImage
+Note: you can only build a Windows .exe on Windows, a Mac .dmg on a Mac,
+and a Linux AppImage on Linux. electron-builder does not cross-compile
+reliably between operating systems.
+
+
+------------------------------------------------------------------
+CHANGING THE VERSION NUMBER
+------------------------------------------------------------------
+Edit the "version" field near the top of package.json (e.g. "1.0.1"),
+then rebuild. The version appears in the file names and in
+Add/Remove Programs.
+
+
+------------------------------------------------------------------
+CODE SIGNING (optional, removes the "Unknown publisher" warning)
+------------------------------------------------------------------
+By default Windows SmartScreen will show an "unknown publisher" prompt
+the first time someone runs the exe (they click "More info -> Run anyway").
+This is normal for unsigned apps and is safe.
+
+To remove that warning you need a Windows code-signing certificate from a
+provider (e.g. DigiCert, Sectigo). Once you have a .pfx file, add this to
+the "win" section of package.json's "build" block:
+
+   "win": {
+     ...
+     "certificateFile": "path\\to\\cert.pfx",
+     "certificatePassword": "your-password"
+   }
+
+Most internal teams skip signing and just click through the prompt.
+
+
+------------------------------------------------------------------
+TROUBLESHOOTING
+------------------------------------------------------------------
+- "electron-builder is not recognized": run  npm install  again.
+
+- Build fails downloading Electron: you're behind a proxy/firewall. Set:
+       set ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+  then run  npm install  again. (PowerShell: $env:ELECTRON_MIRROR="...")
+
+- Antivirus flags the freshly built exe: this is a common false positive
+  for unsigned Electron apps. Code signing (above) resolves it; otherwise
+  whitelist the file.
+
+- The build is large (~150-200MB): that's normal — Electron bundles a
+  Chromium runtime so end users need nothing else installed.
+
+- Where is user data stored after install? Same as before:
+       C:\Users\<user>\AppData\Roaming\APINexus\apinexus-data\store.json
+  (Baselines go to the folder each user picks on first baseline save.)
+==================================================================

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval';" />
+  <title>APINexus — Mock Server</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Mock Server Window Specific Styles */
+    .mock-window-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .mock-window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+    .mock-window-header .window-title {
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mock-window-header .window-title img {
+      height: 20px;
+      width: auto;
+    }
+    .mock-window-header .window-controls {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+    .mock-window-header .window-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      transition: background .15s, color .15s;
+      -webkit-app-region: no-drag;
+    }
+    .mock-window-header .window-btn:hover {
+      background: var(--panel);
+      color: var(--text);
+    }
+    .mock-window-header .window-btn.close:hover {
+      background: var(--red);
+      color: white;
+    }
+    .mock-window-content {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+    }
+    .mock-status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .mock-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mock-field label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .mock-field input[type="number"] {
+      width: 80px;
+      padding: 6px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .mock-field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .mock-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mock-status-badge.mock-on {
+      background: rgba(166, 227, 161, 0.15);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .mock-status-badge:not(.mock-on) {
+      background: rgba(243, 139, 168, 0.15);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .mock-url {
+      flex: 1;
+      min-width: 200px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .mock-url code {
+      background: var(--bg3);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .mock-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary, .btn-ghost, .save-btn, .send-btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      background: #74a0e8;
+      border-color: #74a0e8;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      background: var(--panel);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .save-btn {
+      background: var(--panel);
+      color: var(--text);
+    }
+    .save-btn:hover {
+      background: var(--bg3);
+      border-color: var(--accent);
+    }
+    .send-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--bg);
+    }
+    .send-btn:hover {
+      background: #8fd98c;
+      border-color: #8fd98c;
+    }
+    .mock-routes-head {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .mock-routes-list {
+      max-height: 300px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg2);
+    }
+    .mock-route {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mock-route:last-child {
+      border-bottom: none;
+    }
+    .mock-route-method {
+      font-size: 10px;
+      font-weight: 700;
+      width: 50px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .m-GET { background: rgba(166,227,161,0.2); color: var(--green); }
+    .m-POST { background: rgba(249,226,175,0.2); color: var(--yellow); }
+    .m-PUT { background: rgba(137,180,250,0.2); color: var(--accent); }
+    .m-PATCH { background: rgba(203,166,247,0.2); color: var(--purple); }
+    .m-DELETE { background: rgba(243,139,168,0.2); color: var(--red); }
+    .mock-route-path {
+      flex: 1;
+      min-width: 150px;
+      padding: 6px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .mock-route-path:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .mock-route-status, .mock-route-delay {
+      width: 70px;
+      padding: 6px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 12px;
+    }
+    .mock-route-status:focus, .mock-route-delay:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .mock-route-body-btn {
+      padding: 6px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .mock-route-body-btn:hover {
+      background: var(--bg3);
+      border-color: var(--accent);
+    }
+    .mock-log-head {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+    .mock-log {
+      max-height: 250px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg2);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .mock-log-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mock-log-line:last-child {
+      border-bottom: none;
+    }
+    .mock-log-time {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .mock-log-path {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mock-hit-ok {
+      border-left: 3px solid var(--green);
+    }
+    .mock-hit-miss {
+      border-left: 3px solid var(--red);
+    }
+    .s-2xx { color: var(--green); }
+    .s-4xx { color: var(--yellow); }
+    .s-5xx { color: var(--red); }
+    .mock-log-extra {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .muted2 {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="mock-window-container">
+    <!-- Window Header (draggable) -->
+    <header class="mock-window-header">
+      <div class="window-title">
+        <img src="../../apinexus-logo.png" alt="APINexus" />
+        <span id="mockTitle">Mock Server</span>
+      </div>
+      <div class="window-controls">
+        <button class="window-btn minimize" id="mockMinimizeBtn" title="Minimize">−</button>
+        <button class="window-btn close" id="mockCloseBtn" title="Close">✕</button>
+      </div>
+    </header>
+
+    <!-- Window Content -->
+    <main class="mock-window-content">
+      <!-- Status & Controls -->
+      <div class="mock-status-row">
+        <div class="mock-field">
+          <label>Port</label>
+          <input id="mockPort" type="number" value="3456" min="1024" max="65535">
+        </div>
+        <div class="mock-status-badge" id="mockStatusBadge">● Stopped</div>
+        <div class="mock-url" id="mockUrl"></div>
+        <div class="mock-btns">
+          <button id="mockStartBtn" class="btn-primary">▶ Start Server</button>
+          <button id="mockStopBtn" class="btn-ghost" style="display:none">■ Stop Server</button>
+        </div>
+      </div>
+
+      <!-- Routes -->
+      <div class="mock-routes-head">Mock Routes — each saved request becomes an endpoint returning its example response</div>
+      <div id="mockRoutesList" class="mock-routes-list"></div>
+
+      <!-- Live Log -->
+      <div class="mock-log-head">Live Request Log</div>
+      <div id="mockLog" class="mock-log"><div class="muted2">Start the server and send requests to it to see hits here.</div></div>
+    </main>
+  </div>
+
+  <script src="mock-server.js"></script>
+</body>
+</html>

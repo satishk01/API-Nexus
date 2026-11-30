@@ -1,0 +1,122 @@
+{
+  "name": "apinexus",
+  "version": "1.3.0",
+  "description": "A local Postman-like API client built with Electron + Node.js",
+  "main": "src/main/main.js",
+  "author": "APINexus",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "@fiahfy/icns": "^0.0.7",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-api-gateway": "^3.772.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1096.0",
+    "@inspectr/mcplab": "^1.26.0",
+    "@modelcontextprotocol/inspector": "^2.2.0",
+    "deepeval": "^0.9.10",
+    "electron-updater": "^6.8.11",
+    "js-yaml": "^4.1.0",
+    "mcp-testbench": "^0.3.0",
+    "ws": "^8.21.1"
+  },
+  "build": {
+    "appId": "com.apinexus.app",
+    "productName": "APINexus",
+    "copyright": "Copyright © 2026 APINexus",
+    "directories": {
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "YOUR_GITHUB_ORG",
+        "repo": "apinexus"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE",
+      "build/**/*",
+      "apinexus-icon.png",
+      "apinexus-logo.png"
+    ],
+    "asarUnpack": [
+      "node_modules/@modelcontextprotocol/inspector/**",
+      "node_modules/@inspectr/mcplab/**",
+      "node_modules/mcp-testbench/**",
+      "node_modules/deepeval/**",
+      "node_modules/@modelcontextprotocol/sdk/**",
+      "node_modules/@napi-rs/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-win.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "APINexus",
+      "installerHeaderIcon": "build/icon.ico",
+      "uninstallDisplayName": "APINexus ${version}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}",
+      "splashImage": "build/splash.bmp"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development",
+      "icon": "build/icon.png"
+    }
+  },
+  "overrides": {
+    "protobufjs": "^8.8.1"
+  }
+}

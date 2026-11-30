@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+release/
+
+# Nested project copy (kept in sync manually — do not commit as a subdirectory)
+gitfiles/
+
+# Local test artifacts
+ui-smoke.cjs
+*.log
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
